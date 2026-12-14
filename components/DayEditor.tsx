@@ -15,10 +15,10 @@ export function DayEditor({
   onClose: () => void;
 }) {
   return (
-    <div className="rounded-2xl border p-4">
+    <div className="hg-card p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-semibold">Editing {date}</h3>
-        <button type="button" className="text-sm underline" onClick={onClose}>Close</button>
+        <h3 className="hg-display text-2xl">Editing {date}</h3>
+        <button type="button" className="hg-link text-sm" onClick={onClose}>Close</button>
       </div>
       <ul className="space-y-3">
         {habits.map((h) => (

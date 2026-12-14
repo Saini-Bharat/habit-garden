@@ -1,17 +1,20 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Agent notes
 
-## This is NOT the Next.js you know
+Guidance for anyone (human or AI assistant) working in this repository.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Framework version may differ from your training data
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+The installed web framework in this project may be newer than what you know, with
+breaking changes to APIs, conventions, and file structure. Do not assume the
+behavior you remember. Before writing framework-specific code, read the relevant
+guide bundled with the installed package under `node_modules/` (resolved from this
+file's directory; in monorepos the package may not be visible from the repo root).
+Heed any deprecation notices the tooling prints.
 
-<!-- END:nextjs-agent-rules -->
+## House rules
 
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+- No vendor or AI branding in user-visible copy, commits, comments, or docs.
+- No em-dashes in copy or comments. Use commas, semicolons, parentheses, or colons.
+- Keep accessibility intact: preserve existing `aria-*` labels, and keep
+  interactive elements keyboard usable with a visible focus state.
+- Do not touch `.env.local`.

@@ -26,10 +26,10 @@ export function HabitRow({
   }
 
   return (
-    <li className="flex items-center justify-between rounded-2xl border px-4 py-3" style={{ borderColor: habit.color ?? undefined }}>
+    <li className="hg-row flex items-center justify-between px-4 py-3" style={{ borderLeftColor: habit.color ?? undefined }}>
       <div className="flex items-center gap-3">
         <span className="text-xl">{habit.emoji}</span>
-        <span className="font-medium">{habit.name}</span>
+        <span className="font-semibold">{habit.name}</span>
       </div>
       <div className="flex items-center gap-4">
         <StreakChip days={streak} />
@@ -37,11 +37,14 @@ export function HabitRow({
           <button
             type="button"
             aria-pressed={todayValue === true}
-            className={`h-9 w-9 rounded-full border text-lg ${todayValue === true ? "bg-black text-white" : ""}`}
+            aria-label={todayValue === true ? `mark ${habit.name} not done` : `mark ${habit.name} done`}
+            className="hg-check-btn h-9 w-9"
             disabled={pending}
             onClick={() => save(todayValue === true ? false : true)}
           >
-            ✓
+            <svg className="hg-check-mark" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4.5 12.8c1.6 1.4 2.9 3 4.2 4.9 2.3-5 5.3-8.9 9.6-12.4" />
+            </svg>
           </button>
         ) : (
           <QuantityStepper

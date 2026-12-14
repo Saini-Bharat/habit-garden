@@ -11,17 +11,20 @@ export default async function HabitsPage() {
 
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <h1 className="mb-6 text-2xl font-bold">Your habits</h1>
-      <section className="mb-8 rounded-2xl border p-4">
-        <h2 className="mb-3 font-semibold">Add a habit</h2>
+      <header className="mb-6">
+        <p className="hg-eyebrow">habit garden</p>
+        <h1 className="hg-display text-5xl">Your habits</h1>
+      </header>
+      <section className="hg-card mb-8 p-4">
+        <h2 className="hg-display mb-3 text-2xl">Add a habit</h2>
         <HabitForm action={createHabitAction} submitLabel="Add" />
       </section>
       <ul className="space-y-2">
         {habits.map((h) => (
-          <li key={h._id} className="flex items-center justify-between rounded-xl border px-4 py-3" style={{ opacity: h.archived ? 0.5 : 1 }}>
-            <span>{h.emoji} {h.name} {h.type === "quantity" && <em className="text-sm opacity-70">({h.goal ?? "no"} {h.unit})</em>}</span>
+          <li key={h._id} className="hg-card-tight flex items-center justify-between px-4 py-3" style={{ opacity: h.archived ? 0.5 : 1 }}>
+            <span className="font-semibold">{h.emoji} {h.name} {h.type === "quantity" && <em className="hg-muted text-sm font-normal">({h.goal ?? "no"} {h.unit})</em>}</span>
             <form action={archiveHabitAction.bind(null, h._id, !h.archived)}>
-              <button className="text-sm underline" type="submit">{h.archived ? "Unarchive" : "Archive"}</button>
+              <button className="hg-link text-sm" type="submit">{h.archived ? "Unarchive" : "Archive"}</button>
             </form>
           </li>
         ))}
