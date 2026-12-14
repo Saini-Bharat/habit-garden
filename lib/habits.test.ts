@@ -46,4 +46,26 @@ describe("habits data layer", () => {
     const list = await listHabits(USER);
     expect(list.map((h) => h.name)).toEqual(["B", "A"]);
   });
+
+  it("treats a patch with only userId as an empty patch and returns the habit unchanged", async () => {
+    const h = await createHabit({ userId: USER, name: "German", type: "checkbox" });
+    const updated = await updateHabit(USER, h._id, { userId: "u2" } as any);
+    expect(updated?.name).toBe("German");
+  });
+
+  it("rejects setArchived from the wrong user", async () => {
+    const h = await createHabit({ userId: USER, name: "German", type: "checkbox" });
+    const result = await setArchived("u2", h._id, true);
+    expect(result).toBeNull();
+    const list = await listHabits(USER);
+    expect(list).toHaveLength(1);
+  });
+
+  it("ignores reorderHabits called by the wrong user", async () => {
+    const a = await createHabit({ userId: USER, name: "A", type: "checkbox" });
+    const b = await createHabit({ userId: USER, name: "B", type: "checkbox" });
+    await reorderHabits("u2", [b._id, a._id]);
+    const list = await listHabits(USER);
+    expect(list.map((h) => h.name)).toEqual(["A", "B"]);
+  });
 });
