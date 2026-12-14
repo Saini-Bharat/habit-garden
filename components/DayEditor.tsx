@@ -22,7 +22,7 @@ export function DayEditor({
       </div>
       <ul className="space-y-3">
         {habits.map((h) => (
-          <HabitRow key={h._id} habit={h} date={date} todayValue={valuesByHabit[h._id] ?? null} streak={0} />
+          <HabitRow key={`${h._id}-${date}`} habit={h} date={date} todayValue={valuesByHabit[h._id] ?? null} streak={0} />
         ))}
       </ul>
     </div>

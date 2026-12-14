@@ -164,7 +164,7 @@ body {
     filter: brightness(1.05);
   }
   .hg-btn-primary:active {
-    transform: translatey(2px);
+    transform: translateY(2px);
     box-shadow: 0 0 0 var(--green-strong);
   }
 

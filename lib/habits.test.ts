@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, afterEach, describe, expect, it } from "vitest";
 import { startMongo, stopMongo, clearCollections } from "@/test/setup-mongo";
-import { createHabit, listHabits, updateHabit, setArchived, reorderHabits } from "@/lib/habits";
+import { createHabit, listHabits, updateHabit, setArchived, reorderHabits, getHabit } from "@/lib/habits";
 
 const USER = "u1";
 
@@ -67,5 +67,13 @@ describe("habits data layer", () => {
     await reorderHabits("u2", [b._id, a._id]);
     const list = await listHabits(USER);
     expect(list.map((h) => h.name)).toEqual(["A", "B"]);
+  });
+
+  it("returns a habit for its owner and null for a different user", async () => {
+    const h = await createHabit({ userId: USER, name: "German", type: "checkbox" });
+    const found = await getHabit(USER, h._id);
+    expect(found?.name).toBe("German");
+    const wrongOwner = await getHabit("u2", h._id);
+    expect(wrongOwner).toBeNull();
   });
 });
