@@ -30,6 +30,16 @@ Copy `.env.local.example` to `.env.local` and fill in the values (database
 connection and Google sign-in credentials). The example file lists every key the
 app expects.
 
+### Timezone
+
+"Today" and streaks are decided by the server's clock, so set `TZ` to your own
+IANA timezone (for example `Asia/Kolkata`). On Vercel, add `TZ` to the project
+Environment Variables. Locally, start the dev server with it set:
+
+```bash
+TZ=Asia/Kolkata npm run dev
+```
+
 ## Scripts
 
 - `npm run dev` runs the local development server
