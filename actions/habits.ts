@@ -1,0 +1,54 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { ownerUserId } from "@/auth";
+import { createHabit, updateHabit, setArchived, reorderHabits, type HabitType } from "@/lib/habits";
+
+async function requireUser(): Promise<string> {
+  const uid = await ownerUserId();
+  if (!uid) throw new Error("Not authenticated");
+  return uid;
+}
+
+function parseHabit(formData: FormData) {
+  const type = String(formData.get("type")) as HabitType;
+  const goalRaw = formData.get("goal");
+  return {
+    name: String(formData.get("name") ?? "").trim(),
+    type,
+    emoji: (formData.get("emoji") as string) || undefined,
+    color: (formData.get("color") as string) || undefined,
+    unit: type === "quantity" ? (formData.get("unit") as string) || undefined : undefined,
+    goal: type === "quantity" && goalRaw ? Number(goalRaw) : undefined,
+  };
+}
+
+export async function createHabitAction(formData: FormData): Promise<void> {
+  const userId = await requireUser();
+  const input = parseHabit(formData);
+  if (!input.name) throw new Error("Name is required");
+  await createHabit({ userId, ...input });
+  revalidatePath("/");
+  revalidatePath("/habits");
+}
+
+export async function updateHabitAction(id: string, formData: FormData): Promise<void> {
+  const userId = await requireUser();
+  await updateHabit(userId, id, parseHabit(formData));
+  revalidatePath("/");
+  revalidatePath("/habits");
+}
+
+export async function archiveHabitAction(id: string, archived: boolean): Promise<void> {
+  const userId = await requireUser();
+  await setArchived(userId, id, archived);
+  revalidatePath("/");
+  revalidatePath("/habits");
+}
+
+export async function reorderHabitsAction(orderedIds: string[]): Promise<void> {
+  const userId = await requireUser();
+  await reorderHabits(userId, orderedIds);
+  revalidatePath("/");
+  revalidatePath("/habits");
+}
