@@ -6,44 +6,78 @@ import { getLogsInRange, getCompletedKeys } from "@/lib/logs";
 import { currentStreak } from "@/lib/streaks";
 import { toDayKey } from "@/lib/date";
 import { HabitRow } from "@/components/HabitRow";
+import { CalendarSection } from "@/components/CalendarSection";
+import { HeatmapStrip } from "@/components/HeatmapStrip";
 
 export default async function HomePage() {
   const userId = await ownerUserId();
   if (!userId) redirect("/login");
 
-  const today = toDayKey(new Date());
+  const now = new Date();
+  const today = toDayKey(now);
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const monthFrom = toDayKey(new Date(year, month - 1, 1));
+  const monthTo = toDayKey(new Date(year, month, 0));
+
   const habits = await listHabits(userId);
   const todayLogs = await getLogsInRange(userId, today, today);
+  const monthLogs = await getLogsInRange(userId, monthFrom, monthTo);
+
   const valueByHabit = new Map(todayLogs.map((l) => [l.habitId, l.value]));
 
-  const streaks = await Promise.all(
-    habits.map(async (h) => [h._id, currentStreak(await getCompletedKeys(userId, h._id), today)] as const)
-  );
-  const streakByHabit = new Map(streaks);
+  const completedByDay: Record<string, number> = {};
+  const valuesByDay: Record<string, Record<string, boolean | number>> = {};
+  for (const l of monthLogs) {
+    valuesByDay[l.date] = valuesByDay[l.date] ?? {};
+    valuesByDay[l.date][l.habitId] = l.value;
+    if (l.completed) completedByDay[l.date] = (completedByDay[l.date] ?? 0) + 1;
+  }
+
+  const completedKeysByHabit = new Map<string, string[]>();
+  for (const h of habits) completedKeysByHabit.set(h._id, await getCompletedKeys(userId, h._id));
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <header className="mb-6 flex items-center justify-between">
+    <main className="mx-auto max-w-2xl space-y-8 p-6">
+      <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Today</h1>
         <nav className="flex gap-4 text-sm underline">
           <Link href="/stats">Stats</Link>
           <Link href="/habits">Habits</Link>
         </nav>
       </header>
+
       {habits.length === 0 ? (
         <p className="opacity-70">No habits yet. <Link className="underline" href="/habits">Add your first one.</Link></p>
       ) : (
-        <ul className="space-y-3">
-          {habits.map((h) => (
-            <HabitRow
-              key={h._id}
-              habit={h}
-              date={today}
-              todayValue={valueByHabit.get(h._id) ?? null}
-              streak={streakByHabit.get(h._id) ?? 0}
+        <>
+          <ul className="space-y-3">
+            {habits.map((h) => (
+              <HabitRow key={h._id} habit={h} date={today} todayValue={valueByHabit.get(h._id) ?? null} streak={currentStreak(completedKeysByHabit.get(h._id) ?? [], today)} />
+            ))}
+          </ul>
+
+          <section>
+            <h2 className="mb-3 text-lg font-semibold">This month</h2>
+            <CalendarSection
+              year={year}
+              month={month}
+              total={habits.length}
+              completedByDay={completedByDay}
+              habits={habits}
+              valuesByDay={valuesByDay}
             />
-          ))}
-        </ul>
+          </section>
+
+          <section>
+            <h2 className="mb-3 text-lg font-semibold">Last 30 days</h2>
+            <div className="rounded-2xl border p-4">
+              {habits.map((h) => (
+                <HeatmapStrip key={h._id} habitName={h.name} color={h.color} completedKeys={completedKeysByHabit.get(h._id) ?? []} />
+              ))}
+            </div>
+          </section>
+        </>
       )}
     </main>
   );
