@@ -1,9 +1,19 @@
 export function StreakChip({ days }: { days: number }) {
-  if (days <= 0) return <span className="text-sm opacity-50">no streak yet</span>;
+  if (days <= 0) return <span className="hg-streak-empty">no streak yet</span>;
   return (
-    <span className="inline-flex items-center gap-1 text-sm font-semibold" title="current streak">
-      <span aria-hidden>🔥</span>
-      {days}
+    <span
+      className="hg-streak"
+      title="current streak"
+      aria-label={`current streak: ${days} ${days === 1 ? "day" : "days"}`}
+    >
+      <svg className="hg-flame" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12.3 2.2c-.6 2.5-2.1 3.6-3.4 5.3-1.5 1.9-2.4 3.9-2.2 6.1.3 3.5 3 6.1 6.4 6 3.2-.1 5.6-2.8 5.6-6 0-2-.8-3.4-1.9-4.8-.7 1-.6 2.1-1.6 2.7.5-2.6-.4-5-2-6.9-.4-.5-.8-1-.9-1.7z" />
+        <path
+          className="hg-flame-inner"
+          d="M12.3 11c-.5 1-1.6 1.7-1.6 3.1 0 1.4 1.1 2.5 2.4 2.5 1.3 0 2.3-1.1 2.3-2.4 0-1.1-.6-1.8-1.3-2.6-.3.6-.3 1.3-1 1.6.2-.9-.3-1.6-1.2-2.2z"
+        />
+      </svg>
+      <span className="hg-streak-num">{days}</span>
     </span>
   );
 }

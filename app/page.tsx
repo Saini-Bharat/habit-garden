@@ -39,16 +39,21 @@ export default async function HomePage() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Today</h1>
-        <nav className="flex gap-4 text-sm underline">
-          <Link href="/stats">Stats</Link>
-          <Link href="/habits">Habits</Link>
+      <header className="flex items-end justify-between">
+        <div>
+          <p className="hg-eyebrow">habit garden</p>
+          <h1 className="hg-display text-5xl">Today</h1>
+        </div>
+        <nav className="flex gap-4 text-sm">
+          <Link className="hg-link" href="/stats">Stats</Link>
+          <Link className="hg-link" href="/habits">Habits</Link>
         </nav>
       </header>
 
       {habits.length === 0 ? (
-        <p className="opacity-70">No habits yet. <Link className="underline" href="/habits">Add your first one.</Link></p>
+        <div className="hg-card p-6">
+          <p className="hg-muted">Your garden is empty for now. <Link className="hg-link" href="/habits">Add your first habit.</Link></p>
+        </div>
       ) : (
         <>
           <ul className="space-y-3">
@@ -58,7 +63,7 @@ export default async function HomePage() {
           </ul>
 
           <section>
-            <h2 className="mb-3 text-lg font-semibold">This month</h2>
+            <h2 className="hg-display mb-3 text-3xl">This month</h2>
             <CalendarSection
               year={year}
               month={month}
@@ -70,8 +75,8 @@ export default async function HomePage() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-lg font-semibold">Last 30 days</h2>
-            <div className="rounded-2xl border p-4">
+            <h2 className="hg-display mb-3 text-3xl">Last 30 days</h2>
+            <div className="hg-card p-4">
               {habits.map((h) => (
                 <HeatmapStrip key={h._id} habitName={h.name} color={h.color} completedKeys={completedKeysByHabit.get(h._id) ?? []} />
               ))}

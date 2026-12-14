@@ -19,11 +19,11 @@ export function MonthCalendar({
 }) {
   const grid = monthGrid(year, month);
   return (
-    <div className="rounded-2xl border p-4">
-      <div className="mb-2 grid grid-cols-7 text-center text-xs opacity-60">
-        {WEEKDAYS.map((d, i) => <div key={i}>{d}</div>)}
+    <div className="hg-card p-4">
+      <div className="mb-2 grid grid-cols-7 text-center">
+        {WEEKDAYS.map((d, i) => <div key={i} className="hg-weekday">{d}</div>)}
       </div>
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-1.5">
         {grid.flat().map((key, i) =>
           key === null ? (
             <div key={i} />
@@ -32,10 +32,10 @@ export function MonthCalendar({
               key={key}
               type="button"
               onClick={() => onPick(key)}
-              className="aspect-square rounded-lg border text-xs"
+              className="hg-day aspect-square text-xs"
               style={{
                 opacity: 0.35 + 0.65 * (total ? (completedByDay[key] ?? 0) / total : 0),
-                background: (completedByDay[key] ?? 0) > 0 ? "#7c9c6a" : "transparent",
+                background: (completedByDay[key] ?? 0) > 0 ? "var(--cal)" : "transparent",
               }}
               title={`${key}: ${completedByDay[key] ?? 0}/${total}`}
             >

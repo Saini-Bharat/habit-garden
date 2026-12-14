@@ -17,15 +17,15 @@ export function HeatmapStrip({
   const done = new Set(completedKeys);
   const cells = Array.from({ length: days }, (_, i) => addDays(today, -(days - 1 - i)));
   return (
-    <div className="flex items-center justify-between gap-4 py-1">
-      <span className="w-28 truncate text-sm">{habitName}</span>
+    <div className="flex items-center justify-between gap-4 py-1.5">
+      <span className="hg-heat-label w-28 truncate text-sm">{habitName}</span>
       <div className="flex flex-1 gap-0.5">
         {cells.map((key) => (
           <span
             key={key}
-            className="h-4 flex-1 rounded-sm border"
+            className="hg-heat-cell h-4 flex-1"
             title={key}
-            style={{ background: done.has(key) ? (color ?? "#7c9c6a") : "transparent" }}
+            style={{ background: done.has(key) ? (color ?? "var(--heat)") : "transparent" }}
           />
         ))}
       </div>

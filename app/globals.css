@@ -1,26 +1,314 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  Habit Garden visual system: a gardener's pocket notebook.
+  Warm paper, soft ink, a living moss green, a faint dot grid,
+  hand-drawn marks. Light and dark, both tuned for AA contrast.
+*/
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  --paper: #f4eee0;
+  --surface: #fbf6ec;
+  --surface-2: #efe7d5;
+  --ink: #2a2620;
+  --ink-soft: #5c5648;
+  --line: #d7c9ac;
+  --line-strong: #c3b085;
+  --green: #4f6e39;
+  --green-strong: #456031;
+  --ember: #c06b2c;
+  --check-mark: #fbf6ec;
+  --pencil: #b4a688;
+  --cal: #5e7e44;
+  --heat: #5e7e44;
+  --ring: #4f6e39;
+  --dot: rgba(70, 58, 38, 0.09);
+  --shadow: rgba(60, 48, 30, 0.28);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #14110c;
+    --surface: #1e1a12;
+    --surface-2: #272117;
+    --ink: #eee5d2;
+    --ink-soft: #b2a789;
+    --line: #3c3427;
+    --line-strong: #4c4231;
+    --green: #9bb87d;
+    --green-strong: #7fa05f;
+    --ember: #e59a55;
+    --check-mark: #14110c;
+    --pencil: #574e3c;
+    --cal: #6e8f55;
+    --heat: #6e8f55;
+    --ring: #9bb87d;
+    --dot: rgba(238, 229, 210, 0.055);
+    --shadow: rgba(0, 0, 0, 0.5);
   }
 }
 
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1.3px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-position: -11px -11px;
+  color: var(--ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--green) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@layer components {
+  /* Headings and wordmarks in the handwriting face */
+  .hg-display {
+    font-family: var(--font-display), "Comic Sans MS", cursive;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: 0.2px;
+    color: var(--ink);
+  }
+
+  .hg-eyebrow {
+    font-family: var(--font-display), "Comic Sans MS", cursive;
+    font-weight: 600;
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--ink-soft);
+    letter-spacing: 0.3px;
+  }
+
+  /* Paper cards with slightly irregular, hand-drawn corners */
+  .hg-card {
+    background-color: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 20px 15px 22px 16px / 16px 22px 15px 20px;
+    box-shadow: 0 1px 0 var(--line), 0 10px 22px -16px var(--shadow);
+  }
+
+  .hg-card-tight {
+    background-color: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 15px 11px 16px 12px / 12px 16px 11px 15px;
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  /* Per-habit accent lives on the row's left edge */
+  .hg-row {
+    background-color: var(--surface);
+    border: 1.5px solid var(--line);
+    border-left-width: 5px;
+    border-radius: 16px 12px 17px 13px / 13px 17px 12px 16px;
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .hg-link {
+    color: var(--green);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--green) 55%, transparent);
+  }
+  .hg-link:hover {
+    color: var(--green-strong);
+    text-decoration-color: var(--green);
+  }
+
+  .hg-muted {
+    color: var(--ink-soft);
+  }
+
+  /* Ink buttons with a pressed-sticker lift */
+  .hg-btn {
+    background-color: var(--surface);
+    color: var(--ink);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 13px 10px 14px 11px / 11px 14px 10px 13px;
+    font-weight: 600;
+    transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  }
+  .hg-btn:hover {
+    background-color: var(--surface-2);
+  }
+  .hg-btn:active {
+    transform: translateY(1px);
+  }
+
+  .hg-btn-primary {
+    background-color: var(--green);
+    color: var(--check-mark);
+    border: 1.5px solid var(--green-strong);
+    border-radius: 15px 11px 16px 12px / 12px 16px 11px 15px;
+    font-weight: 700;
+    box-shadow: 0 2px 0 var(--green-strong);
+    transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  }
+  .hg-btn-primary:hover {
+    filter: brightness(1.05);
+  }
+  .hg-btn-primary:active {
+    transform: translatey(2px);
+    box-shadow: 0 0 0 var(--green-strong);
+  }
+
+  /* Journal fields: a ruled line rather than a boxed input */
+  .hg-field {
+    background-color: color-mix(in srgb, var(--surface-2) 55%, transparent);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    border-radius: 12px 9px 13px 10px / 10px 13px 9px 12px;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+  .hg-field::placeholder {
+    color: var(--ink-soft);
+    opacity: 0.8;
+  }
+  .hg-field:focus {
+    outline: none;
+    border-color: var(--green);
+    background-color: var(--surface);
+  }
+
+  .hg-swatch {
+    border: 1.5px solid var(--line-strong);
+    border-radius: 11px 8px 12px 9px / 9px 12px 8px 11px;
+    background-color: var(--surface);
+    padding: 2px;
+    cursor: pointer;
+  }
+
+  /* The habit tick: a pencil guide that inks over moss green when done */
+  .hg-check-btn {
+    display: inline-grid;
+    place-items: center;
+    color: var(--pencil);
+    background-color: color-mix(in srgb, var(--surface-2) 40%, transparent);
+    border: 1.75px solid var(--line-strong);
+    border-radius: 55% 45% 52% 48% / 48% 55% 45% 52%;
+    transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .hg-check-btn:hover {
+    border-color: var(--green);
+  }
+  .hg-check-btn:active {
+    transform: scale(0.94);
+  }
+  .hg-check-btn[aria-pressed="true"] {
+    color: var(--check-mark);
+    background-color: var(--green);
+    border-color: var(--green-strong);
+  }
+  .hg-check-btn:disabled {
+    opacity: 0.6;
+  }
+  .hg-check-mark {
+    width: 70%;
+    height: 70%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Streak chip with a sketched ember flame */
+  .hg-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .hg-flame {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    stroke: var(--ember);
+    fill: color-mix(in srgb, var(--ember) 16%, transparent);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+  .hg-flame-inner {
+    fill: color-mix(in srgb, var(--ember) 42%, transparent);
+    stroke: none;
+  }
+  .hg-streak-num {
+    font-variant-numeric: tabular-nums;
+  }
+  .hg-streak-empty {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  /* Calendar day cells */
+  .hg-day {
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    border-radius: 11px 8px 12px 9px / 9px 12px 8px 11px;
+    font-weight: 600;
+    transition: transform 0.08s ease;
+  }
+  .hg-day:hover {
+    transform: translateY(-1px);
+  }
+  .hg-weekday {
+    font-family: var(--font-display), "Comic Sans MS", cursive;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  /* Heatmap cells */
+  .hg-heat-cell {
+    border: 1.25px solid var(--line);
+    border-radius: 5px 3px 6px 4px / 4px 6px 3px 5px;
+  }
+  .hg-heat-label {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Stats table ruled like a notebook */
+  .hg-table th {
+    color: var(--ink-soft);
+    font-weight: 700;
+    border-bottom: 2px solid var(--line-strong);
+  }
+  .hg-table tbody tr {
+    border-bottom: 1.5px dashed var(--line);
+  }
+  .hg-stat-value {
+    font-family: var(--font-display), "Comic Sans MS", cursive;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

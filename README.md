@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Habit Garden
 
-## Getting Started
+A small, personal habit tracker with a hand-made, bullet-journal feel. Check off
+daily habits, count quantities (minutes, reps, pages), keep streaks alive, and
+watch a month calendar and 30-day heatmaps fill in as you go.
 
-First, run the development server:
+## Features
+
+- Checkbox and quantity habits, each with an emoji and its own color accent
+- A "Today" view to log habits in one tap
+- A month calendar you can click into to edit any past day
+- Per-habit 30-day heatmap strips and current-streak chips
+- A stats page with totals, current streaks, and best streaks
+- Light and dark themes, tuned for readable contrast
+
+## Getting started
+
+Install dependencies and run the dev server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.local.example` to `.env.local` and fill in the values (database
+connection and Google sign-in credentials). The example file lists every key the
+app expects.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+- `npm run dev` runs the local development server
+- `npm run build` creates a production build
+- `npm run start` serves the production build
+- `npm run test` runs the test suite
+- `npm run lint` runs the linter
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/` routes and pages (Today, Habits, Stats, Login)
+- `components/` UI building blocks (habit rows, calendar, heatmaps, streak chip)
+- `actions/` server actions for creating habits and writing logs
+- `lib/` domain logic (dates, habits, logs, streaks, stats)
