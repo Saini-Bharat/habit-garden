@@ -59,6 +59,12 @@ export async function listHabits(
   return docs.map((d) => serialize(d as Record<string, unknown>));
 }
 
+export async function getHabit(userId: string, id: string): Promise<Habit | null> {
+  await connectDb();
+  const doc = await HabitModel.findOne({ _id: id, userId }).lean();
+  return doc ? serialize(doc as Record<string, unknown>) : null;
+}
+
 export async function updateHabit(
   userId: string,
   id: string,
