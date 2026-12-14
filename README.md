@@ -30,6 +30,8 @@ Copy `.env.local.example` to `.env.local` and fill in the values (database
 connection and Google sign-in credentials). The example file lists every key the
 app expects.
 
+The app supports Google OAuth and email/password sign-in with open signup at `/signup`.
+
 ### Timezone
 
 "Today" and streaks are decided by the server's clock, so set `TZ` to your own
