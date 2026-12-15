@@ -19,7 +19,18 @@ export async function signUpAction(
   if (await getUserByEmail(email)) return { errors: ["That email is already registered"] };
 
   const passwordHash = await hashPassword(password);
-  await createCredentialsUser({ name: name.trim(), email, passwordHash });
+  try {
+    await createCredentialsUser({ name: name.trim(), email, passwordHash });
+  } catch (error) {
+    const isDuplicateKeyError =
+      typeof error === "object" &&
+      error !== null &&
+      (("code" in error && (error as { code?: number }).code === 11000) ||
+        (error instanceof Error &&
+          (error.message.includes("E11000") || error.message.includes("duplicate key"))));
+    if (isDuplicateKeyError) return { errors: ["That email is already registered"] };
+    throw error;
+  }
 
   try {
     await signIn("credentials", { email, password, redirectTo: "/" });
