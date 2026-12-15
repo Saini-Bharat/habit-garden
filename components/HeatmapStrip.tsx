@@ -1,4 +1,4 @@
-import { addDays, toDayKey } from "@/lib/date";
+import { addDays } from "@/lib/date";
 import { currentStreak } from "@/lib/streaks";
 import { StreakChip } from "./StreakChip";
 
@@ -6,14 +6,15 @@ export function HeatmapStrip({
   habitName,
   color,
   completedKeys,
+  today,
   days = 30,
 }: {
   habitName: string;
   color?: string;
   completedKeys: string[];
+  today: string;
   days?: number;
 }) {
-  const today = toDayKey(new Date());
   const done = new Set(completedKeys);
   const cells = Array.from({ length: days }, (_, i) => addDays(today, -(days - 1 - i)));
   return (

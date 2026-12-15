@@ -4,7 +4,8 @@ import { ownerUserId } from "@/auth";
 import { listHabits } from "@/lib/habits";
 import { getLogsInRange, getCompletedKeys } from "@/lib/logs";
 import { currentStreak } from "@/lib/streaks";
-import { toDayKey } from "@/lib/date";
+import { toDayKeyTz } from "@/lib/date";
+import { getTimeZone } from "@/lib/tz";
 import { HabitRow } from "@/components/HabitRow";
 import { CalendarSection } from "@/components/CalendarSection";
 import { HeatmapStrip } from "@/components/HeatmapStrip";
@@ -13,12 +14,12 @@ export default async function HomePage() {
   const userId = await ownerUserId();
   if (!userId) redirect("/login");
 
-  const now = new Date();
-  const today = toDayKey(now);
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const monthFrom = toDayKey(new Date(year, month - 1, 1));
-  const monthTo = toDayKey(new Date(year, month, 0));
+  const tz = await getTimeZone();
+  const today = toDayKeyTz(new Date(), tz);
+  const [year, month] = today.split("-").map(Number);
+  const monthFrom = `${year}-${String(month).padStart(2, "0")}-01`;
+  const lastDay = new Date(year, month, 0).getDate();
+  const monthTo = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
 
   const habits = await listHabits(userId);
   const todayLogs = await getLogsInRange(userId, today, today);
@@ -78,7 +79,7 @@ export default async function HomePage() {
             <h2 className="hg-display mb-3 text-3xl">Last 30 days</h2>
             <div className="hg-card p-4">
               {habits.map((h) => (
-                <HeatmapStrip key={h._id} habitName={h.name} color={h.color} completedKeys={completedKeysByHabit.get(h._id) ?? []} />
+                <HeatmapStrip key={h._id} habitName={h.name} color={h.color} completedKeys={completedKeysByHabit.get(h._id) ?? []} today={today} />
               ))}
             </div>
           </section>

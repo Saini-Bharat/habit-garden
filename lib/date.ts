@@ -5,6 +5,15 @@ export function toDayKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+export function toDayKeyTz(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
 export function addDays(key: string, n: number): string {
   const [y, m, d] = key.split("-").map(Number);
   const dt = new Date(y, m - 1, d);

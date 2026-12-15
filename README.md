@@ -34,13 +34,7 @@ The app supports Google OAuth and email/password sign-in with open signup at `/s
 
 ### Timezone
 
-"Today" and streaks are decided by the server's clock, so set `TZ` to your own
-IANA timezone (for example `Asia/Kolkata`). On Vercel, add `TZ` to the project
-Environment Variables. Locally, start the dev server with it set:
-
-```bash
-TZ=Asia/Kolkata npm run dev
-```
+Timezone is detected automatically from the browser, so no configuration is needed.
 
 ## Scripts
 
