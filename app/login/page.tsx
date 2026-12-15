@@ -28,6 +28,7 @@ export default async function LoginPage() {
         <p className="hg-muted mt-6 text-center text-sm">
           New here? <Link className="hg-link" href="/signup">Create an account</Link>
         </p>
+        <p className="text-center text-sm"><Link className="hg-link" href="/forgot">Forgot password?</Link></p>
       </div>
     </main>
   );
