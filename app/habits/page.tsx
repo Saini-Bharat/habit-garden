@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ownerUserId } from "@/auth";
 import { listHabits } from "@/lib/habits";
 import { createHabitAction, archiveHabitAction } from "@/actions/habits";
@@ -11,9 +12,15 @@ export default async function HabitsPage() {
 
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <header className="mb-6">
-        <p className="hg-eyebrow">habit garden</p>
-        <h1 className="hg-display text-5xl">Your habits</h1>
+      <header className="mb-6 flex items-end justify-between">
+        <div>
+          <p className="hg-eyebrow">habit garden</p>
+          <h1 className="hg-display text-5xl">Your habits</h1>
+        </div>
+        <nav className="flex gap-4 text-sm">
+          <Link href="/" className="hg-link">Today</Link>
+          <Link href="/stats" className="hg-link">Stats</Link>
+        </nav>
       </header>
       <section className="hg-card mb-8 p-4">
         <h2 className="hg-display mb-3 text-2xl">Add a habit</h2>
