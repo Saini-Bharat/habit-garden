@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { signIn, auth } from "@/auth";
 import { validateSignup } from "@/lib/validation";
-import { getUserByEmail, getUserById, createCredentialsUser, updatePasswordByEmail } from "@/lib/users";
+import { getUserByEmail, createCredentialsUser, updatePasswordByEmail } from "@/lib/users";
 import { hashPassword } from "@/lib/password";
 import { createToken, consumeToken } from "@/lib/tokens";
 import { sendEmail } from "@/lib/email";
