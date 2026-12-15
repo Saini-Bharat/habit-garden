@@ -1,6 +1,13 @@
 import { beforeAll, afterAll, afterEach, describe, expect, it } from "vitest";
 import { startMongo, stopMongo, clearCollections } from "@/test/setup-mongo";
-import { User, createCredentialsUser, getUserByEmail } from "@/lib/users";
+import {
+  User,
+  createCredentialsUser,
+  getUserByEmail,
+  getUserById,
+  setEmailVerifiedByEmail,
+  updatePasswordByEmail,
+} from "@/lib/users";
 
 beforeAll(async () => {
   await startMongo();
@@ -28,5 +35,22 @@ describe("users data layer", () => {
     await expect(
       createCredentialsUser({ name: "B", email: "dup@example.com", passwordHash: "h2" })
     ).rejects.toThrow();
+  });
+
+  it("reads a user by id with verified flag", async () => {
+    const u = await createCredentialsUser({ name: "A", email: "byid@example.com", passwordHash: "h" });
+    const got = await getUserById(u.id);
+    expect(got?.email).toBe("byid@example.com");
+    expect(got?.emailVerified).toBe(false);
+  });
+
+  it("marks a user verified and updates password", async () => {
+    await createCredentialsUser({ name: "A", email: "v@example.com", passwordHash: "old" });
+    await setEmailVerifiedByEmail("v@example.com");
+    await updatePasswordByEmail("v@example.com", "new");
+    const u = await getUserByEmail("v@example.com");
+    expect(u?.passwordHash).toBe("new");
+    const byId = await getUserById(u!.id);
+    expect(byId?.emailVerified).toBe(true);
   });
 });

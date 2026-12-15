@@ -51,3 +51,28 @@ export async function createCredentialsUser(input: {
   });
   return serialize(doc.toObject());
 }
+
+export async function getUserById(
+  id: string
+): Promise<{ id: string; email: string; name?: string; emailVerified: boolean } | null> {
+  await connectDb();
+  const doc = await User.findById(id).lean();
+  if (!doc) return null;
+  const d = doc as Record<string, unknown>;
+  return {
+    id: String(d._id),
+    email: d.email as string,
+    name: d.name as string | undefined,
+    emailVerified: Boolean(d.emailVerified),
+  };
+}
+
+export async function setEmailVerifiedByEmail(email: string): Promise<void> {
+  await connectDb();
+  await User.updateOne({ email: email.toLowerCase() }, { $set: { emailVerified: new Date() } });
+}
+
+export async function updatePasswordByEmail(email: string, passwordHash: string): Promise<void> {
+  await connectDb();
+  await User.updateOne({ email: email.toLowerCase() }, { $set: { passwordHash } });
+}
