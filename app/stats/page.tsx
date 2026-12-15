@@ -2,13 +2,15 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ownerUserId } from "@/auth";
 import { habitStats, overallStats } from "@/lib/stats";
-import { toDayKey } from "@/lib/date";
+import { toDayKeyTz } from "@/lib/date";
+import { getTimeZone } from "@/lib/tz";
 
 export default async function StatsPage() {
   const userId = await ownerUserId();
   if (!userId) redirect("/login");
 
-  const stats = await habitStats(userId, toDayKey(new Date()));
+  const tz = await getTimeZone();
+  const stats = await habitStats(userId, toDayKeyTz(new Date(), tz));
   const overall = overallStats(stats);
 
   return (

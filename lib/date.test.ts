@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toDayKey, addDays, diffDays, monthGrid } from "@/lib/date";
+import { toDayKey, toDayKeyTz, addDays, diffDays, monthGrid } from "@/lib/date";
 
 describe("date helpers", () => {
   it("formats a day key from local parts", () => {
@@ -22,5 +22,14 @@ describe("date helpers", () => {
     expect(grid[0].slice(0, 3)).toEqual([null, null, "2026-12-01"]);
     expect(grid.flat().filter(Boolean)).toHaveLength(31);
     expect(grid[0]).toHaveLength(7);
+  });
+});
+
+describe("toDayKeyTz", () => {
+  it("formats the day-key in the given timezone", () => {
+    const instant = new Date("2026-12-15T20:00:00Z"); // 20:00 UTC
+    expect(toDayKeyTz(instant, "America/New_York")).toBe("2026-12-15"); // 15:00 EST
+    expect(toDayKeyTz(instant, "Asia/Kolkata")).toBe("2026-12-16"); // 01:30 next day
+    expect(toDayKeyTz(instant, "UTC")).toBe("2026-12-15");
   });
 });
