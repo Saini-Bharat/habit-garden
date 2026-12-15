@@ -6,13 +6,17 @@ import { getLogsInRange, getCompletedKeys } from "@/lib/logs";
 import { currentStreak } from "@/lib/streaks";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
+import { getUserById } from "@/lib/users";
 import { HabitRow } from "@/components/HabitRow";
 import { CalendarSection } from "@/components/CalendarSection";
 import { HeatmapStrip } from "@/components/HeatmapStrip";
+import { VerifyBanner } from "@/components/VerifyBanner";
 
 export default async function HomePage() {
   const userId = await ownerUserId();
   if (!userId) redirect("/login");
+
+  const account = await getUserById(userId);
 
   const tz = await getTimeZone();
   const today = toDayKeyTz(new Date(), tz);
@@ -40,6 +44,7 @@ export default async function HomePage() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-6">
+      {account && !account.emailVerified ? <VerifyBanner /> : null}
       <header className="flex items-end justify-between">
         <div>
           <p className="hg-eyebrow">habit garden</p>
