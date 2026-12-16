@@ -32,6 +32,12 @@ app expects.
 
 The app supports Google OAuth and email/password sign-in with open signup at `/signup`.
 
+### Email
+
+Password reset and email verification are sent via Resend. Set `RESEND_API_KEY`
+and `EMAIL_FROM`. To deliver to any address (not just your own), verify a sending
+domain in Resend.
+
 ### Timezone
 
 Timezone is detected automatically from the browser, so no configuration is needed.
