@@ -7,6 +7,8 @@ watch a month calendar and 30-day heatmaps fill in as you go.
 ## Features
 
 - Checkbox and quantity habits, each with an emoji and its own color accent
+- Per-weekday schedules (rest days) and a streak-freeze pool that protects a run
+- Edit and reorder your habits from the Habits page
 - A "Today" view to log habits in one tap
 - A month calendar you can click into to edit any past day
 - Per-habit 30-day heatmap strips and current-streak chips
