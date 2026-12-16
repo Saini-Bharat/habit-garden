@@ -29,6 +29,11 @@ export function diffDays(a: string, b: string): number {
   return Math.round((db - da) / 86_400_000);
 }
 
+export function weekday(dayKey: string): number {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
 export function monthGrid(year: number, month1to12: number): (string | null)[][] {
   const first = new Date(year, month1to12 - 1, 1);
   const daysInMonth = new Date(year, month1to12, 0).getDate();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toDayKey, toDayKeyTz, addDays, diffDays, monthGrid } from "@/lib/date";
+import { toDayKey, toDayKeyTz, addDays, diffDays, monthGrid, weekday } from "@/lib/date";
 
 describe("date helpers", () => {
   it("formats a day key from local parts", () => {
@@ -31,5 +31,13 @@ describe("toDayKeyTz", () => {
     expect(toDayKeyTz(instant, "America/New_York")).toBe("2026-12-15"); // 15:00 EST
     expect(toDayKeyTz(instant, "Asia/Kolkata")).toBe("2026-12-16"); // 01:30 next day
     expect(toDayKeyTz(instant, "UTC")).toBe("2026-12-15");
+  });
+});
+
+describe("weekday", () => {
+  it("returns 0-6 for local dates", () => {
+    expect(weekday("2026-12-15")).toBe(2); // Tuesday
+    expect(weekday("2026-12-14")).toBe(1); // Monday
+    expect(weekday("2026-12-20")).toBe(0); // Sunday
   });
 });
