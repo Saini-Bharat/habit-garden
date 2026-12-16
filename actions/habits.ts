@@ -13,6 +13,11 @@ async function requireUser(): Promise<string> {
 function parseHabit(formData: FormData) {
   const type = String(formData.get("type")) as HabitType;
   const goalRaw = formData.get("goal");
+  const scheduleRaw = formData
+    .getAll("schedule")
+    .map((d) => Number(d))
+    .filter((n) => !Number.isNaN(n));
+  const freezesRaw = formData.get("freezesAllowed");
   return {
     name: String(formData.get("name") ?? "").trim(),
     type,
@@ -20,6 +25,8 @@ function parseHabit(formData: FormData) {
     color: (formData.get("color") as string) || undefined,
     unit: type === "quantity" ? (formData.get("unit") as string) || undefined : undefined,
     goal: type === "quantity" && goalRaw ? Number(goalRaw) : undefined,
+    schedule: scheduleRaw.length ? scheduleRaw : [0, 1, 2, 3, 4, 5, 6],
+    freezesAllowed: freezesRaw != null && freezesRaw !== "" ? Math.max(0, Number(freezesRaw)) : 2,
   };
 }
 
