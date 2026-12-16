@@ -11,6 +11,8 @@ export type NewHabit = {
   color?: string;
   unit?: string;
   goal?: number;
+  schedule?: number[];
+  freezesAllowed?: number;
 };
 
 export type Habit = {
@@ -24,6 +26,8 @@ export type Habit = {
   goal?: number;
   order: number;
   archived: boolean;
+  schedule: number[];
+  freezesAllowed: number;
 };
 
 function serialize(doc: Record<string, unknown>): Habit {
@@ -38,6 +42,10 @@ function serialize(doc: Record<string, unknown>): Habit {
     goal: doc.goal as number | undefined,
     order: (doc.order as number) ?? 0,
     archived: Boolean(doc.archived),
+    schedule: (doc.schedule as number[] | undefined)?.length
+      ? (doc.schedule as number[])
+      : [0, 1, 2, 3, 4, 5, 6],
+    freezesAllowed: typeof doc.freezesAllowed === "number" ? doc.freezesAllowed : 2,
   };
 }
 

@@ -76,4 +76,15 @@ describe("habits data layer", () => {
     const wrongOwner = await getHabit("u2", h._id);
     expect(wrongOwner).toBeNull();
   });
+
+  it("round-trips schedule and freezesAllowed, defaulting when omitted", async () => {
+    const a = await createHabit({ userId: USER, name: "Flute", type: "checkbox", schedule: [1, 3, 5], freezesAllowed: 3 });
+    expect(a.schedule).toEqual([1, 3, 5]);
+    expect(a.freezesAllowed).toBe(3);
+    const b = await createHabit({ userId: USER, name: "German", type: "checkbox" });
+    expect(b.schedule).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(b.freezesAllowed).toBe(2);
+    const upd = await updateHabit(USER, a._id, { schedule: [2] });
+    expect(upd?.schedule).toEqual([2]);
+  });
 });
