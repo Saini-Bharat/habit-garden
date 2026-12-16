@@ -1,24 +1,62 @@
-import { addDays } from "./date";
+import { addDays, weekday } from "./date";
 
-export function bestStreak(completedKeys: string[]): number {
-  const sorted = [...new Set(completedKeys)].sort();
-  if (sorted.length === 0) return 0;
-  let best = 1;
-  let run = 1;
-  for (let i = 1; i < sorted.length; i++) {
-    run = addDays(sorted[i - 1], 1) === sorted[i] ? run + 1 : 1;
-    if (run > best) best = run;
-  }
-  return best;
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+
+export function isDue(dayKey: string, schedule: number[] = ALL_DAYS): boolean {
+  const s = schedule.length ? schedule : ALL_DAYS;
+  return s.includes(weekday(dayKey));
 }
 
-export function currentStreak(completedKeys: string[], todayKey: string): number {
+function prevDueDay(dayKey: string, schedule: number[]): string {
+  const s = schedule.length ? schedule : ALL_DAYS;
+  let k = addDays(dayKey, -1);
+  let guard = 0;
+  while (!s.includes(weekday(k)) && guard++ < 14) k = addDays(k, -1);
+  return k;
+}
+
+export function currentStreak(
+  completedKeys: string[],
+  todayKey: string,
+  schedule: number[] = ALL_DAYS,
+  freezesAllowed = 0
+): number {
+  const s = schedule.length ? schedule : ALL_DAYS;
   const set = new Set(completedKeys);
-  let cursor = set.has(todayKey) ? todayKey : addDays(todayKey, -1);
+  let cursor = isDue(todayKey, s) ? todayKey : prevDueDay(todayKey, s);
+  if (cursor === todayKey && !set.has(todayKey)) cursor = prevDueDay(todayKey, s);
   let streak = 0;
-  while (set.has(cursor)) {
-    streak += 1;
-    cursor = addDays(cursor, -1);
+  let used = 0;
+  let guard = 0;
+  while (guard++ < 3660) {
+    if (set.has(cursor)) streak++;
+    else if (used < freezesAllowed) used++;
+    else break;
+    cursor = prevDueDay(cursor, s);
   }
   return streak;
+}
+
+export function bestStreak(completedKeys: string[], schedule: number[] = ALL_DAYS): number {
+  const unique = [...new Set(completedKeys)].sort();
+  if (unique.length === 0) return 0;
+  const s = schedule.length ? schedule : ALL_DAYS;
+  const cset = new Set(unique);
+  let best = 0;
+  let run = 0;
+  let cursor = unique[0];
+  const last = unique[unique.length - 1];
+  let guard = 0;
+  while (cursor <= last && guard++ < 36600) {
+    if (s.includes(weekday(cursor))) {
+      if (cset.has(cursor)) {
+        run++;
+        if (run > best) best = run;
+      } else {
+        run = 0;
+      }
+    }
+    cursor = addDays(cursor, 1);
+  }
+  return best;
 }

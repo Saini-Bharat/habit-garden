@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentStreak, bestStreak } from "@/lib/streaks";
+import { currentStreak, bestStreak, isDue } from "@/lib/streaks";
 
 describe("streaks", () => {
   it("counts a current streak ending today", () => {
@@ -25,5 +25,34 @@ describe("streaks", () => {
   it("returns 0 for no data", () => {
     expect(bestStreak([])).toBe(0);
     expect(currentStreak([], "2026-12-15")).toBe(0);
+  });
+});
+
+// Dec 2026 weekdays: 14 Mon,16 Wed,18 Fri,21 Mon,23 Wed,25 Fri (schedule [1,3,5])
+describe("schedule + freeze", () => {
+  it("isDue respects the schedule, empty = daily", () => {
+    expect(isDue("2026-12-15", [1, 3, 5])).toBe(false); // Tue
+    expect(isDue("2026-12-16", [1, 3, 5])).toBe(true); // Wed
+    expect(isDue("2026-12-15", [])).toBe(true);
+  });
+  it("current streak counts only scheduled days", () => {
+    const done = ["2026-12-25", "2026-12-23", "2026-12-21", "2026-12-18"];
+    expect(currentStreak(done, "2026-12-25", [1, 3, 5], 0)).toBe(4);
+  });
+  it("a freeze bridges one missed scheduled day", () => {
+    const done = ["2026-12-25", "2026-12-21", "2026-12-18"]; // missed 12-23 (Wed)
+    expect(currentStreak(done, "2026-12-25", [1, 3, 5], 1)).toBe(3);
+  });
+  it("breaks once freezes are exhausted", () => {
+    const done = ["2026-12-25"]; // missed 23 and 21
+    expect(currentStreak(done, "2026-12-25", [1, 3, 5], 1)).toBe(1);
+  });
+  it("best streak over a schedule ignores non-due days and freezes", () => {
+    const done = ["2026-12-14", "2026-12-16", "2026-12-18", "2026-12-23"]; // skip 21
+    expect(bestStreak(done, [1, 3, 5])).toBe(3);
+  });
+  it("omitting args reproduces daily behavior", () => {
+    expect(currentStreak(["2026-12-13", "2026-12-14", "2026-12-15"], "2026-12-15")).toBe(3);
+    expect(bestStreak(["2026-12-01", "2026-12-02", "2026-12-05", "2026-12-06", "2026-12-07"])).toBe(3);
   });
 });
