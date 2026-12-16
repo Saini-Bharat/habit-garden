@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ownerUserId } from "@/auth";
 import { listHabits } from "@/lib/habits";
 import { getLogsInRange, getCompletedKeys } from "@/lib/logs";
-import { currentStreak } from "@/lib/streaks";
+import { currentStreak, isDue } from "@/lib/streaks";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
 import { getUserById } from "@/lib/users";
@@ -64,7 +64,14 @@ export default async function HomePage() {
         <>
           <ul className="space-y-3">
             {habits.map((h) => (
-              <HabitRow key={h._id} habit={h} date={today} todayValue={valueByHabit.get(h._id) ?? null} streak={currentStreak(completedKeysByHabit.get(h._id) ?? [], today, h.schedule, h.freezesAllowed)} />
+              <HabitRow
+                key={h._id}
+                habit={h}
+                date={today}
+                todayValue={valueByHabit.get(h._id) ?? null}
+                streak={currentStreak(completedKeysByHabit.get(h._id) ?? [], today, h.schedule, h.freezesAllowed)}
+                restDay={!isDue(today, h.schedule)}
+              />
             ))}
           </ul>
 

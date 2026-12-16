@@ -1,14 +1,22 @@
 import Link from "next/link";
 import { ownerUserId } from "@/auth";
 import { listHabits } from "@/lib/habits";
-import { createHabitAction, archiveHabitAction } from "@/actions/habits";
+import { createHabitAction, updateHabitAction, archiveHabitAction, reorderHabitsAction } from "@/actions/habits";
 import { HabitForm } from "@/components/HabitForm";
+import { HabitAdminRow } from "@/components/HabitAdminRow";
 import { redirect } from "next/navigation";
 
 export default async function HabitsPage() {
   const userId = await ownerUserId();
   if (!userId) redirect("/login");
   const habits = await listHabits(userId, { includeArchived: true });
+  const ids = habits.map((h) => h._id);
+
+  function swapped(i: number, j: number): string[] {
+    const next = [...ids];
+    [next[i], next[j]] = [next[j], next[i]];
+    return next;
+  }
 
   return (
     <main className="mx-auto max-w-2xl p-6">
@@ -27,13 +35,15 @@ export default async function HabitsPage() {
         <HabitForm action={createHabitAction} submitLabel="Add" />
       </section>
       <ul className="space-y-2">
-        {habits.map((h) => (
-          <li key={h._id} className="hg-card-tight flex items-center justify-between px-4 py-3" style={{ opacity: h.archived ? 0.5 : 1 }}>
-            <span className="font-semibold">{h.emoji} {h.name} {h.type === "quantity" && <em className="hg-muted text-sm font-normal">({h.goal ?? "no"} {h.unit})</em>}</span>
-            <form action={archiveHabitAction.bind(null, h._id, !h.archived)}>
-              <button className="hg-link text-sm" type="submit">{h.archived ? "Unarchive" : "Archive"}</button>
-            </form>
-          </li>
+        {habits.map((h, i) => (
+          <HabitAdminRow
+            key={h._id}
+            habit={h}
+            updateAction={updateHabitAction.bind(null, h._id)}
+            archiveAction={archiveHabitAction.bind(null, h._id, !h.archived)}
+            upAction={i > 0 ? reorderHabitsAction.bind(null, swapped(i, i - 1)) : undefined}
+            downAction={i < habits.length - 1 ? reorderHabitsAction.bind(null, swapped(i, i + 1)) : undefined}
+          />
         ))}
       </ul>
     </main>

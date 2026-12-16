@@ -301,6 +301,23 @@ body {
     color: var(--green);
     line-height: 1;
   }
+
+  /* A small hand-noted marker, like a margin annotation */
+  .hg-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background-color: color-mix(in srgb, var(--surface-2) 70%, transparent);
+    border: 1.25px dashed var(--line-strong);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
