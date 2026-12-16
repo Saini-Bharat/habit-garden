@@ -11,6 +11,8 @@ const HabitSchema = new Schema(
     goal: { type: Number, min: 0 },
     order: { type: Number, default: 0 },
     archived: { type: Boolean, default: false },
+    schedule: { type: [Number], default: [0, 1, 2, 3, 4, 5, 6] },
+    freezesAllowed: { type: Number, default: 2, min: 0 },
   },
   { timestamps: true }
 );
