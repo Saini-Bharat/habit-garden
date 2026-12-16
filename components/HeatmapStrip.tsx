@@ -7,12 +7,16 @@ export function HeatmapStrip({
   color,
   completedKeys,
   today,
+  schedule,
+  freezesAllowed,
   days = 30,
 }: {
   habitName: string;
   color?: string;
   completedKeys: string[];
   today: string;
+  schedule: number[];
+  freezesAllowed: number;
   days?: number;
 }) {
   const done = new Set(completedKeys);
@@ -30,7 +34,7 @@ export function HeatmapStrip({
           />
         ))}
       </div>
-      <StreakChip days={currentStreak(completedKeys, today)} />
+      <StreakChip days={currentStreak(completedKeys, today, schedule, freezesAllowed)} />
     </div>
   );
 }

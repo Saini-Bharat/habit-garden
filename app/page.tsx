@@ -64,7 +64,7 @@ export default async function HomePage() {
         <>
           <ul className="space-y-3">
             {habits.map((h) => (
-              <HabitRow key={h._id} habit={h} date={today} todayValue={valueByHabit.get(h._id) ?? null} streak={currentStreak(completedKeysByHabit.get(h._id) ?? [], today)} />
+              <HabitRow key={h._id} habit={h} date={today} todayValue={valueByHabit.get(h._id) ?? null} streak={currentStreak(completedKeysByHabit.get(h._id) ?? [], today, h.schedule, h.freezesAllowed)} />
             ))}
           </ul>
 
@@ -84,7 +84,7 @@ export default async function HomePage() {
             <h2 className="hg-display mb-3 text-3xl">Last 30 days</h2>
             <div className="hg-card p-4">
               {habits.map((h) => (
-                <HeatmapStrip key={h._id} habitName={h.name} color={h.color} completedKeys={completedKeysByHabit.get(h._id) ?? []} today={today} />
+                <HeatmapStrip key={h._id} habitName={h.name} color={h.color} completedKeys={completedKeysByHabit.get(h._id) ?? []} today={today} schedule={h.schedule} freezesAllowed={h.freezesAllowed} />
               ))}
             </div>
           </section>
