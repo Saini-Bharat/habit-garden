@@ -33,8 +33,8 @@ export async function habitStats(userId: string, todayKey: string): Promise<Habi
         name: h.name,
         emoji: h.emoji,
         totalCompleted: keys.length,
-        current: currentStreak(keys, todayKey),
-        best: bestStreak(keys),
+        current: currentStreak(keys, todayKey, h.schedule, h.freezesAllowed),
+        best: bestStreak(keys, h.schedule),
       };
     })
   );
