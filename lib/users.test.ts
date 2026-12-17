@@ -7,6 +7,8 @@ import {
   getUserById,
   setEmailVerifiedByEmail,
   updatePasswordByEmail,
+  getCachedInsight,
+  setCachedInsight,
 } from "@/lib/users";
 
 beforeAll(async () => {
@@ -52,5 +54,14 @@ describe("users data layer", () => {
     expect(u?.passwordHash).toBe("new");
     const byId = await getUserById(u!.id);
     expect(byId?.emailVerified).toBe(true);
+  });
+
+  it("round-trips a cached coach insight", async () => {
+    const u = await createCredentialsUser({ name: "A", email: "coach@example.com", passwordHash: "h" });
+    expect(await getCachedInsight(u.id)).toBeNull();
+    await setCachedInsight(u.id, "Keep going on flute.");
+    const got = await getCachedInsight(u.id);
+    expect(got?.text).toBe("Keep going on flute.");
+    expect(got?.at).toBeInstanceOf(Date);
   });
 });
