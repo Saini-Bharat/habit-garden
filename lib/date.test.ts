@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toDayKey, toDayKeyTz, addDays, diffDays, monthGrid, weekday } from "@/lib/date";
+import { toDayKey, toDayKeyTz, addDays, diffDays, monthGrid, weekday, yearGrid, monthLabelPositions } from "@/lib/date";
 
 describe("date helpers", () => {
   it("formats a day key from local parts", () => {
@@ -39,5 +39,58 @@ describe("weekday", () => {
     expect(weekday("2026-12-15")).toBe(2); // Tuesday
     expect(weekday("2026-12-14")).toBe(1); // Monday
     expect(weekday("2026-12-20")).toBe(0); // Sunday
+  });
+});
+
+describe("yearGrid", () => {
+  it("has 7 rows per column, Sunday-aligned", () => {
+    const grid = yearGrid("2026-12-17");
+    expect(grid.every((col) => col.length === 7)).toBe(true);
+  });
+
+  it("covers exactly the trailing 365 days, oldest first", () => {
+    const today = "2026-12-17";
+    const start = addDays(today, -364);
+    const grid = yearGrid(today);
+    const flat = grid.flat();
+    const present = flat.filter((k): k is string => k !== null);
+    expect(present).toHaveLength(365);
+    expect(present[0]).toBe(start);
+    expect(present[present.length - 1]).toBe(today);
+  });
+
+  it("places each present day in the row matching its weekday", () => {
+    const grid = yearGrid("2026-12-17");
+    grid.forEach((col) => {
+      col.forEach((key, row) => {
+        if (key) expect(weekday(key)).toBe(row);
+      });
+    });
+  });
+
+  it("pads a year that starts mid-week with nulls in the first column", () => {
+    const grid = yearGrid("2026-01-03"); // a Saturday; 365 days back lands mid-week
+    const firstCol = grid[0];
+    expect(firstCol.some((k) => k === null)).toBe(true);
+  });
+});
+
+describe("monthLabelPositions", () => {
+  it("labels the first column and advances only when the month changes", () => {
+    const grid = yearGrid("2026-12-17");
+    const labels = monthLabelPositions(grid);
+    expect(labels[0].column).toBe(0);
+    for (let i = 1; i < labels.length; i++) {
+      expect(labels[i].column).toBeGreaterThan(labels[i - 1].column);
+    }
+    expect(labels.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it("uses the month of the first present day in a column, skipping all-null columns", () => {
+    const columns = [
+      [null, null, null, null, null, null, null],
+      ["2026-01-05", null, null, null, null, null, null],
+    ];
+    expect(monthLabelPositions(columns)).toEqual([{ column: 1, label: "Jan" }]);
   });
 });
