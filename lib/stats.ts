@@ -1,6 +1,6 @@
 import { listHabits } from "./habits";
 import { getCompletedKeys } from "./logs";
-import { currentStreak, bestStreak } from "./streaks";
+import { habitCurrentStreak, habitBestStreak } from "./habitStreaks";
 
 export type HabitStat = {
   habitId: string;
@@ -8,6 +8,8 @@ export type HabitStat = {
   emoji?: string;
   color?: string;
   schedule: number[];
+  targetType: "schedule" | "weekly";
+  weeklyTarget?: number;
   totalCompleted: number;
   current: number;
   best: number;
@@ -37,9 +39,11 @@ export async function habitStats(userId: string, todayKey: string): Promise<Habi
         emoji: h.emoji,
         color: h.color,
         schedule: h.schedule,
+        targetType: h.targetType,
+        weeklyTarget: h.weeklyTarget,
         totalCompleted: keys.length,
-        current: currentStreak(keys, todayKey, h.schedule, h.freezesAllowed),
-        best: bestStreak(keys, h.schedule),
+        current: habitCurrentStreak(h, keys, todayKey),
+        best: habitBestStreak(h, keys),
         completedKeys: keys,
       };
     })
