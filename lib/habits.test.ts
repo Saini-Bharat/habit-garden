@@ -87,4 +87,20 @@ describe("habits data layer", () => {
     const upd = await updateHabit(USER, a._id, { schedule: [2] });
     expect(upd?.schedule).toEqual([2]);
   });
+
+  it("round-trips targetType and weeklyTarget, defaulting when omitted or invalid", async () => {
+    const a = await createHabit({ userId: USER, name: "Gym", type: "checkbox", targetType: "weekly", weeklyTarget: 4 });
+    expect(a.targetType).toBe("weekly");
+    expect(a.weeklyTarget).toBe(4);
+
+    const b = await createHabit({ userId: USER, name: "German", type: "checkbox" });
+    expect(b.targetType).toBe("schedule");
+    expect(b.weeklyTarget).toBeUndefined();
+
+    const c = await createHabit({ userId: USER, name: "Bad", type: "checkbox", targetType: "weekly" });
+    expect(c.weeklyTarget).toBe(3);
+
+    const upd = await updateHabit(USER, a._id, { weeklyTarget: 5 });
+    expect(upd?.weeklyTarget).toBe(5);
+  });
 });

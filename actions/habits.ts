@@ -13,11 +13,13 @@ async function requireUser(): Promise<string> {
 function parseHabit(formData: FormData) {
   const type = String(formData.get("type")) as HabitType;
   const goalRaw = formData.get("goal");
+  const targetType: "schedule" | "weekly" = formData.get("targetType") === "weekly" ? "weekly" : "schedule";
   const scheduleRaw = formData
     .getAll("schedule")
     .map((d) => Number(d))
     .filter((n) => !Number.isNaN(n));
   const freezesRaw = formData.get("freezesAllowed");
+  const weeklyTargetRaw = formData.get("weeklyTarget");
   return {
     name: String(formData.get("name") ?? "").trim(),
     type,
@@ -27,6 +29,10 @@ function parseHabit(formData: FormData) {
     goal: type === "quantity" && goalRaw ? Number(goalRaw) : undefined,
     schedule: scheduleRaw.length ? scheduleRaw : [0, 1, 2, 3, 4, 5, 6],
     freezesAllowed: freezesRaw != null && freezesRaw !== "" ? Math.max(0, Number(freezesRaw)) : 2,
+    targetType,
+    weeklyTarget: targetType === "weekly" && weeklyTargetRaw != null && weeklyTargetRaw !== ""
+      ? Math.max(1, Number(weeklyTargetRaw))
+      : undefined,
   };
 }
 
