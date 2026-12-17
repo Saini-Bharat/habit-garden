@@ -78,6 +78,7 @@ export default async function HomePage() {
                 todayValue={valueByHabit.get(h._id) ?? null}
                 streak={streakByHabit.get(h._id) ?? 0}
                 restDay={!habitIsDue(h, today)}
+                streakUnit={habitStreakUnit(h)}
               />
             ))}
           </ul>
