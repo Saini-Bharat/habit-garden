@@ -1,5 +1,4 @@
 import { addDays } from "@/lib/date";
-import { currentStreak } from "@/lib/streaks";
 import { StreakChip } from "./StreakChip";
 
 export function HeatmapStrip({
@@ -7,16 +6,16 @@ export function HeatmapStrip({
   color,
   completedKeys,
   today,
-  schedule,
-  freezesAllowed,
+  streak,
+  unit = "day",
   days = 30,
 }: {
   habitName: string;
   color?: string;
   completedKeys: string[];
   today: string;
-  schedule: number[];
-  freezesAllowed: number;
+  streak: number;
+  unit?: "day" | "week";
   days?: number;
 }) {
   const done = new Set(completedKeys);
@@ -34,7 +33,7 @@ export function HeatmapStrip({
           />
         ))}
       </div>
-      <StreakChip days={currentStreak(completedKeys, today, schedule, freezesAllowed)} />
+      <StreakChip days={streak} unit={unit} />
     </div>
   );
 }

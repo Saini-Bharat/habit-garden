@@ -1,27 +1,24 @@
-import { BADGE_THRESHOLDS, earnedBadges } from "@/lib/badges";
+import { BADGE_THRESHOLDS, WEEKLY_BADGE_THRESHOLDS, earnedBadges } from "@/lib/badges";
 
-const BADGE_LABELS: Record<number, string> = {
-  7: "7-day streak",
-  30: "30-day streak",
-  100: "100-day streak",
-};
-
-export function BadgeRow({ best, color }: { best: number; color?: string }) {
-  const earned = new Set(earnedBadges(best));
+export function BadgeRow({ best, color, period = "day" }: { best: number; color?: string; period?: "day" | "week" }) {
+  const thresholds = period === "week" ? WEEKLY_BADGE_THRESHOLDS : BADGE_THRESHOLDS;
+  const unit = period === "week" ? "week" : "day";
+  const earned = new Set(earnedBadges(best, thresholds));
   return (
     <div className="flex gap-2" role="list" aria-label="Streak badges">
-      {BADGE_THRESHOLDS.map((threshold) => {
+      {thresholds.map((threshold, index) => {
         const isEarned = earned.has(threshold);
+        const label = `${threshold}-${unit} streak`;
         return (
           <span
             key={threshold}
             role="listitem"
-            title={isEarned ? BADGE_LABELS[threshold] : `${BADGE_LABELS[threshold]} (locked)`}
-            aria-label={isEarned ? BADGE_LABELS[threshold] : `${BADGE_LABELS[threshold]} (locked)`}
+            title={isEarned ? label : `${label} (locked)`}
+            aria-label={isEarned ? label : `${label} (locked)`}
             className={isEarned ? "hg-badge hg-badge-earned" : "hg-badge"}
             style={isEarned ? { color: color ?? "var(--green)" } : undefined}
           >
-            <BadgeIcon threshold={threshold} />
+            <BadgeIcon index={index} />
           </span>
         );
       })}
@@ -29,8 +26,8 @@ export function BadgeRow({ best, color }: { best: number; color?: string }) {
   );
 }
 
-function BadgeIcon({ threshold }: { threshold: number }) {
-  if (threshold === 7) {
+function BadgeIcon({ index }: { index: number }) {
+  if (index === 0) {
     return (
       <svg className="hg-badge-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 21v-9" />
@@ -39,7 +36,7 @@ function BadgeIcon({ threshold }: { threshold: number }) {
       </svg>
     );
   }
-  if (threshold === 30) {
+  if (index === 1) {
     return (
       <svg className="hg-badge-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 21V9" />
