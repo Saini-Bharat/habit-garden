@@ -6,9 +6,12 @@ export type HabitStat = {
   habitId: string;
   name: string;
   emoji?: string;
+  color?: string;
+  schedule: number[];
   totalCompleted: number;
   current: number;
   best: number;
+  completedKeys: string[];
 };
 
 export function overallStats(stats: HabitStat[]): {
@@ -32,9 +35,12 @@ export async function habitStats(userId: string, todayKey: string): Promise<Habi
         habitId: h._id,
         name: h.name,
         emoji: h.emoji,
+        color: h.color,
+        schedule: h.schedule,
         totalCompleted: keys.length,
         current: currentStreak(keys, todayKey, h.schedule, h.freezesAllowed),
         best: bestStreak(keys, h.schedule),
+        completedKeys: keys,
       };
     })
   );
