@@ -23,7 +23,10 @@ export default async function StatsPage() {
           <p className="hg-eyebrow">habit garden</p>
           <h1 className="hg-display text-5xl">Stats</h1>
         </div>
-        <Link href="/" className="hg-link text-sm">Today</Link>
+        <nav className="flex gap-4 text-sm">
+          <Link href="/" className="hg-link">Today</Link>
+          <Link href="/review" className="hg-link">Review</Link>
+        </nav>
       </header>
 
       <div className="grid grid-cols-3 gap-3">
