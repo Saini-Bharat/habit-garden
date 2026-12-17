@@ -65,7 +65,7 @@ export default async function ReviewPage() {
                   <div className="flex items-center gap-4 text-sm">
                     <span className="hg-muted">{h.totalThisYear} days this year</span>
                     <span className="hg-muted">
-                      Best {h.bestStreakThisYear} {h.bestStreakThisYear === 1 ? h.unit : `${h.unit}s`}
+                      Best this year: {h.bestStreakThisYear} {h.bestStreakThisYear === 1 ? h.unit : `${h.unit}s`}
                     </span>
                   </div>
                 </div>
