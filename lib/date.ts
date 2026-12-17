@@ -87,3 +87,7 @@ export function monthLabelPositions(
   });
   return labels;
 }
+
+export function weekKey(dayKey: string): string {
+  return addDays(dayKey, -weekday(dayKey));
+}

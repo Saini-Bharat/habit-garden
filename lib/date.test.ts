@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toDayKey, toDayKeyTz, addDays, diffDays, monthGrid, weekday, yearGrid, monthLabelPositions } from "@/lib/date";
+import { toDayKey, toDayKeyTz, addDays, diffDays, monthGrid, weekday, yearGrid, monthLabelPositions, weekKey } from "@/lib/date";
 
 describe("date helpers", () => {
   it("formats a day key from local parts", () => {
@@ -92,5 +92,16 @@ describe("monthLabelPositions", () => {
       ["2026-01-05", null, null, null, null, null, null],
     ];
     expect(monthLabelPositions(columns)).toEqual([{ column: 1, label: "Jan" }]);
+  });
+});
+
+describe("weekKey", () => {
+  it("returns the Sunday of the day's week", () => {
+    expect(weekKey("2026-12-15")).toBe("2026-12-13"); // Tue -> Sunday
+    expect(weekKey("2026-12-13")).toBe("2026-12-13"); // Sunday -> itself
+    expect(weekKey("2026-12-20")).toBe("2026-12-20"); // Sunday -> itself
+  });
+  it("crosses a year boundary correctly", () => {
+    expect(weekKey("2027-01-01")).toBe("2026-12-27"); // Fri Jan 1 2027 -> prior Sunday
   });
 });
