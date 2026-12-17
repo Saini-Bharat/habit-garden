@@ -47,3 +47,43 @@ export function monthGrid(year: number, month1to12: number): (string | null)[][]
   for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
   return rows;
 }
+
+export function yearGrid(todayKey: string): (string | null)[][] {
+  const start = addDays(todayKey, -364);
+  const firstSunday = addDays(start, -weekday(start));
+  const lastSaturday = addDays(todayKey, 6 - weekday(todayKey));
+  const totalDays = diffDays(firstSunday, lastSaturday) + 1;
+  const weeks = totalDays / 7;
+  const columns: (string | null)[][] = [];
+  for (let w = 0; w < weeks; w++) {
+    const column: (string | null)[] = [];
+    for (let d = 0; d < 7; d++) {
+      const key = addDays(firstSunday, w * 7 + d);
+      column.push(key < start || key > todayKey ? null : key);
+    }
+    columns.push(column);
+  }
+  return columns;
+}
+
+const MONTH_NAMES = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+export function monthLabelPositions(
+  columns: (string | null)[][]
+): { column: number; label: string }[] {
+  const labels: { column: number; label: string }[] = [];
+  let lastMonth: number | null = null;
+  columns.forEach((col, i) => {
+    const key = col.find((k) => k !== null);
+    if (!key) return;
+    const month = Number(key.slice(5, 7)) - 1;
+    if (month !== lastMonth) {
+      labels.push({ column: i, label: MONTH_NAMES[month] });
+      lastMonth = month;
+    }
+  });
+  return labels;
+}
