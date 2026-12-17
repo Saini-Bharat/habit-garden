@@ -36,7 +36,12 @@ export default async function StatsPage() {
         {stats.map((s) => (
           <section key={s.habitId} className="hg-card space-y-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-semibold">{s.emoji} {s.name}</h2>
+              <h2 className="font-semibold">
+                {s.emoji} {s.name}{" "}
+                {s.targetType === "weekly" && (
+                  <em className="hg-muted text-sm font-normal">({s.weeklyTarget}x/week)</em>
+                )}
+              </h2>
               <div className="flex items-center gap-4 text-sm">
                 <span className="hg-muted">Done {s.totalCompleted}</span>
                 {s.current > 0 ? (
@@ -50,7 +55,7 @@ export default async function StatsPage() {
                 <span className="hg-muted">Best {s.best}</span>
               </div>
             </div>
-            <BadgeRow best={s.best} color={s.color} />
+            <BadgeRow best={s.best} color={s.color} period={s.targetType === "weekly" ? "week" : "day"} />
             <YearHeatmap color={s.color} completedKeys={s.completedKeys} today={today} />
           </section>
         ))}
