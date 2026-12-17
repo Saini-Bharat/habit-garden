@@ -76,3 +76,16 @@ export async function updatePasswordByEmail(email: string, passwordHash: string)
   await connectDb();
   await User.updateOne({ email: email.toLowerCase() }, { $set: { passwordHash } });
 }
+
+export async function getCachedInsight(id: string): Promise<{ text: string; at: Date } | null> {
+  await connectDb();
+  const doc = await User.findById(id).lean();
+  const d = doc as Record<string, unknown> | null;
+  if (!d || typeof d.coachInsight !== "string" || !(d.coachInsightAt instanceof Date)) return null;
+  return { text: d.coachInsight, at: d.coachInsightAt };
+}
+
+export async function setCachedInsight(id: string, text: string): Promise<void> {
+  await connectDb();
+  await User.updateOne({ _id: id }, { $set: { coachInsight: text, coachInsightAt: new Date() } });
+}
