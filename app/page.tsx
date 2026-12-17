@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ownerUserId } from "@/auth";
 import { listHabits } from "@/lib/habits";
 import { getLogsInRange, getCompletedKeys } from "@/lib/logs";
-import { currentStreak, isDue } from "@/lib/streaks";
+import { habitCurrentStreak, habitIsDue, habitStreakUnit } from "@/lib/habitStreaks";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
 import { getUserById } from "@/lib/users";
@@ -43,6 +43,11 @@ export default async function HomePage() {
   const completedKeysByHabit = new Map<string, string[]>();
   for (const h of habits) completedKeysByHabit.set(h._id, await getCompletedKeys(userId, h._id));
 
+  const streakByHabit = new Map<string, number>();
+  for (const h of habits) {
+    streakByHabit.set(h._id, habitCurrentStreak(h, completedKeysByHabit.get(h._id) ?? [], today));
+  }
+
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-6">
       {account && !account.emailVerified ? <VerifyBanner /> : null}
@@ -71,8 +76,8 @@ export default async function HomePage() {
                 habit={h}
                 date={today}
                 todayValue={valueByHabit.get(h._id) ?? null}
-                streak={currentStreak(completedKeysByHabit.get(h._id) ?? [], today, h.schedule, h.freezesAllowed)}
-                restDay={!isDue(today, h.schedule)}
+                streak={streakByHabit.get(h._id) ?? 0}
+                restDay={!habitIsDue(h, today)}
               />
             ))}
           </ul>
@@ -93,7 +98,15 @@ export default async function HomePage() {
             <h2 className="hg-display mb-3 text-3xl">Last 30 days</h2>
             <div className="hg-card p-4">
               {habits.map((h) => (
-                <HeatmapStrip key={h._id} habitName={h.name} color={h.color} completedKeys={completedKeysByHabit.get(h._id) ?? []} today={today} schedule={h.schedule} freezesAllowed={h.freezesAllowed} />
+                <HeatmapStrip
+                  key={h._id}
+                  habitName={h.name}
+                  color={h.color}
+                  completedKeys={completedKeysByHabit.get(h._id) ?? []}
+                  today={today}
+                  streak={streakByHabit.get(h._id) ?? 0}
+                  unit={habitStreakUnit(h)}
+                />
               ))}
             </div>
           </section>
