@@ -318,6 +318,16 @@ body {
     border-radius: 999px;
     white-space: nowrap;
   }
+
+  /* Month labels above the year heatmap's week columns */
+  .hg-year-month-label {
+    display: block;
+    height: 14px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
