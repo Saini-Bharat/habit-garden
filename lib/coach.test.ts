@@ -7,8 +7,8 @@ const habits = [
   { _id: "h2", userId: "u1", name: "Flute", type: "quantity" as const, unit: "min", goal: 20, order: 1, archived: false, schedule: [1,3,5], freezesAllowed: 2, targetType: "schedule" as const },
 ];
 const stats: HabitStat[] = [
-  { habitId: "h1", name: "German", schedule: [0,1,2,3,4,5,6], totalCompleted: 10, current: 3, best: 7, completedKeys: [] },
-  { habitId: "h2", name: "Flute", schedule: [1,3,5], totalCompleted: 4, current: 1, best: 2, completedKeys: [] },
+  { habitId: "h1", name: "German", schedule: [0,1,2,3,4,5,6], targetType: "schedule", totalCompleted: 10, current: 3, best: 7, completedKeys: [] },
+  { habitId: "h2", name: "Flute", schedule: [1,3,5], targetType: "schedule", totalCompleted: 4, current: 1, best: 2, completedKeys: [] },
 ];
 
 describe("buildCoachSummary", () => {
