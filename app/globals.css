@@ -328,6 +328,34 @@ body {
     color: var(--ink-soft);
     white-space: nowrap;
   }
+
+  /* Streak-badge slot: a hand-drawn blob, locked until earned */
+  .hg-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--ink-soft);
+    background-color: color-mix(in srgb, var(--surface-2) 40%, transparent);
+    border: 1.5px solid var(--line);
+    border-radius: 55% 45% 52% 48% / 48% 55% 45% 52%;
+    opacity: 0.5;
+    filter: grayscale(1);
+  }
+  .hg-badge-earned {
+    opacity: 1;
+    filter: none;
+    border-color: currentColor;
+  }
+  .hg-badge-icon {
+    width: 60%;
+    height: 60%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
