@@ -19,19 +19,31 @@ export function currentStreak(
   completedKeys: string[],
   todayKey: string,
   schedule: number[] = ALL_DAYS,
-  freezesAllowed = 0
+  freezesAllowed = 0,
+  refillEveryDays = 0
 ): number {
   const s = schedule.length ? schedule : ALL_DAYS;
   const set = new Set(completedKeys);
   let cursor = isDue(todayKey, s) ? todayKey : prevDueDay(todayKey, s);
   if (cursor === todayKey && !set.has(todayKey)) cursor = prevDueDay(todayKey, s);
   let streak = 0;
-  let used = 0;
+  let available = freezesAllowed;
+  let sinceUse = 0;
   let guard = 0;
   while (guard++ < 3660) {
-    if (set.has(cursor)) streak++;
-    else if (used < freezesAllowed) used++;
-    else break;
+    if (set.has(cursor)) {
+      streak++;
+      sinceUse++;
+      if (refillEveryDays > 0 && available < freezesAllowed && sinceUse >= refillEveryDays) {
+        available++;
+        sinceUse = 0;
+      }
+    } else if (available > 0) {
+      available--;
+      sinceUse = 0;
+    } else {
+      break;
+    }
     cursor = prevDueDay(cursor, s);
   }
   return streak;

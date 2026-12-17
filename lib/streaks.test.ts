@@ -56,3 +56,20 @@ describe("schedule + freeze", () => {
     expect(bestStreak(["2026-12-01", "2026-12-02", "2026-12-05", "2026-12-06", "2026-12-07"])).toBe(3);
   });
 });
+
+describe("freeze refill", () => {
+  // Daily schedule. Completed: 20,19,18 / missed 17 / completed 16,15,14 / missed 13 / completed 12.
+  const done = [
+    "2026-12-20", "2026-12-19", "2026-12-18",
+    "2026-12-16", "2026-12-15", "2026-12-14",
+    "2026-12-12",
+  ];
+
+  it("without refill, a second miss breaks the streak once the single freeze is spent", () => {
+    expect(currentStreak(done, "2026-12-20", [0, 1, 2, 3, 4, 5, 6], 1)).toBe(6);
+  });
+
+  it("with refill, the freeze regenerates after enough successful days and bridges the second miss", () => {
+    expect(currentStreak(done, "2026-12-20", [0, 1, 2, 3, 4, 5, 6], 1, 3)).toBe(7);
+  });
+});
