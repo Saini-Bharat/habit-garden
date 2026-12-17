@@ -13,6 +13,8 @@ const HabitSchema = new Schema(
     archived: { type: Boolean, default: false },
     schedule: { type: [Number], default: [0, 1, 2, 3, 4, 5, 6] },
     freezesAllowed: { type: Number, default: 2, min: 0 },
+    targetType: { type: String, enum: ["schedule", "weekly"], default: "schedule" },
+    weeklyTarget: { type: Number, min: 1 },
   },
   { timestamps: true }
 );

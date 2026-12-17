@@ -13,6 +13,8 @@ export type NewHabit = {
   goal?: number;
   schedule?: number[];
   freezesAllowed?: number;
+  targetType?: "schedule" | "weekly";
+  weeklyTarget?: number;
 };
 
 export type Habit = {
@@ -28,9 +30,13 @@ export type Habit = {
   archived: boolean;
   schedule: number[];
   freezesAllowed: number;
+  targetType: "schedule" | "weekly";
+  weeklyTarget?: number;
 };
 
 function serialize(doc: Record<string, unknown>): Habit {
+  const targetType: "schedule" | "weekly" = doc.targetType === "weekly" ? "weekly" : "schedule";
+  const rawWeeklyTarget = doc.weeklyTarget as number | undefined;
   return {
     _id: String(doc._id),
     userId: String(doc.userId),
@@ -46,6 +52,10 @@ function serialize(doc: Record<string, unknown>): Habit {
       ? (doc.schedule as number[])
       : [0, 1, 2, 3, 4, 5, 6],
     freezesAllowed: typeof doc.freezesAllowed === "number" ? doc.freezesAllowed : 2,
+    targetType,
+    weeklyTarget: targetType === "weekly"
+      ? (typeof rawWeeklyTarget === "number" && rawWeeklyTarget > 0 ? rawWeeklyTarget : 3)
+      : rawWeeklyTarget,
   };
 }
 
