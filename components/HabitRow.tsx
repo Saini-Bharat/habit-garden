@@ -12,12 +12,14 @@ export function HabitRow({
   todayValue,
   streak,
   restDay = false,
+  streakUnit = "day",
 }: {
   habit: Habit;
   date: string;
   todayValue: boolean | number | null;
   streak: number;
   restDay?: boolean;
+  streakUnit?: "day" | "week";
 }) {
   const [pending, startTransition] = useTransition();
 
@@ -35,7 +37,7 @@ export function HabitRow({
         {restDay && <span className="hg-tag">rest day</span>}
       </div>
       <div className="flex items-center gap-4">
-        <StreakChip days={streak} />
+        <StreakChip days={streak} unit={streakUnit} />
         {habit.type === "checkbox" ? (
           <button
             type="button"
