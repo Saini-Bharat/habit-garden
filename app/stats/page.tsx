@@ -4,13 +4,16 @@ import { ownerUserId } from "@/auth";
 import { habitStats, overallStats } from "@/lib/stats";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
+import { BadgeRow } from "@/components/BadgeRow";
+import { YearHeatmap } from "@/components/YearHeatmap";
 
 export default async function StatsPage() {
   const userId = await ownerUserId();
   if (!userId) redirect("/login");
 
   const tz = await getTimeZone();
-  const stats = await habitStats(userId, toDayKeyTz(new Date(), tz));
+  const today = toDayKeyTz(new Date(), tz);
+  const stats = await habitStats(userId, today);
   const overall = overallStats(stats);
 
   return (
@@ -29,21 +32,13 @@ export default async function StatsPage() {
         <Tile label="Best streak" value={overall.bestOverall} />
       </div>
 
-      <table className="hg-table w-full text-left text-sm">
-        <thead>
-          <tr>
-            <th className="py-2">Habit</th>
-            <th className="py-2">Done</th>
-            <th className="py-2">Current</th>
-            <th className="py-2">Best</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stats.map((s) => (
-            <tr key={s.habitId}>
-              <td className="py-2.5 font-semibold">{s.emoji} {s.name}</td>
-              <td className="py-2.5">{s.totalCompleted}</td>
-              <td className="py-2.5">
+      <div className="space-y-4">
+        {stats.map((s) => (
+          <section key={s.habitId} className="hg-card space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-semibold">{s.emoji} {s.name}</h2>
+              <div className="flex items-center gap-4 text-sm">
+                <span className="hg-muted">Done {s.totalCompleted}</span>
                 {s.current > 0 ? (
                   <span className="hg-streak">
                     <Flame />
@@ -52,12 +47,14 @@ export default async function StatsPage() {
                 ) : (
                   <span className="hg-muted">0</span>
                 )}
-              </td>
-              <td className="py-2.5">{s.best}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                <span className="hg-muted">Best {s.best}</span>
+              </div>
+            </div>
+            <BadgeRow best={s.best} color={s.color} />
+            <YearHeatmap color={s.color} completedKeys={s.completedKeys} today={today} />
+          </section>
+        ))}
+      </div>
     </main>
   );
 }
