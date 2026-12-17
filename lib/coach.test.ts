@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { buildCoachSummary, normalizeParsedHabit } from "@/lib/coach";
+import type { HabitStat } from "@/lib/stats";
 
 const habits = [
   { _id: "h1", userId: "u1", name: "German", type: "checkbox" as const, order: 0, archived: false, schedule: [0,1,2,3,4,5,6], freezesAllowed: 2 },
   { _id: "h2", userId: "u1", name: "Flute", type: "quantity" as const, unit: "min", goal: 20, order: 1, archived: false, schedule: [1,3,5], freezesAllowed: 2 },
 ];
-const stats = [
-  { habitId: "h1", name: "German", totalCompleted: 10, current: 3, best: 7 },
-  { habitId: "h2", name: "Flute", totalCompleted: 4, current: 1, best: 2 },
+const stats: HabitStat[] = [
+  { habitId: "h1", name: "German", schedule: [0,1,2,3,4,5,6], totalCompleted: 10, current: 3, best: 7, completedKeys: [] },
+  { habitId: "h2", name: "Flute", schedule: [1,3,5], totalCompleted: 4, current: 1, best: 2, completedKeys: [] },
 ];
 
 describe("buildCoachSummary", () => {
