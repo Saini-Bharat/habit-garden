@@ -60,6 +60,7 @@ export default async function HomePage() {
         <nav className="flex gap-4 text-sm">
           <Link className="hg-link" href="/stats">Stats</Link>
           <Link className="hg-link" href="/habits">Habits</Link>
+          <Link className="hg-link" href="/review">Review</Link>
         </nav>
       </header>
 

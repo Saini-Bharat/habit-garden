@@ -29,6 +29,7 @@ export default async function HabitsPage() {
         <nav className="flex gap-4 text-sm">
           <Link href="/" className="hg-link">Today</Link>
           <Link href="/stats" className="hg-link">Stats</Link>
+          <Link href="/review" className="hg-link">Review</Link>
         </nav>
       </header>
       <QuickAdd />
