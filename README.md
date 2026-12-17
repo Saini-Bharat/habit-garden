@@ -14,6 +14,9 @@ watch a month calendar and 30-day heatmaps fill in as you go.
 - Per-habit 30-day heatmap strips and current-streak chips
 - A stats page with totals, current streaks, and best streaks
 - Light and dark themes, tuned for readable contrast
+- An AI coach that gives a short, specific insight on your habits, plus
+  natural-language habit add (describe a habit in a sentence and it prefills
+  the form)
 
 ## Getting started
 
@@ -43,6 +46,13 @@ domain in Resend.
 ### Timezone
 
 Timezone is detected automatically from the browser, so no configuration is needed.
+
+### AI coach
+
+The coach insight and natural-language habit add call an AI model behind the
+scenes. Set `ANTHROPIC_API_KEY` to enable them. Insights are generated on
+demand and cached per user for a few hours, so repeated requests do not
+re-bill.
 
 ## Scripts
 
