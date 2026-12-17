@@ -1,16 +1,42 @@
-import { describe, expect, it } from "vitest";
-import { overallStats, type HabitStat } from "@/lib/stats";
+import { beforeAll, afterAll, afterEach, describe, expect, it } from "vitest";
+import { startMongo, stopMongo, clearCollections } from "@/test/setup-mongo";
+import { overallStats, habitStats, type HabitStat } from "@/lib/stats";
+import { createHabit } from "@/lib/habits";
+import { setLog } from "@/lib/logs";
+
+beforeAll(startMongo);
+afterAll(stopMongo);
+afterEach(clearCollections);
 
 describe("overallStats", () => {
   it("aggregates across habits", () => {
     const stats: HabitStat[] = [
-      { habitId: "a", name: "A", totalCompleted: 5, current: 2, best: 4 },
-      { habitId: "b", name: "B", totalCompleted: 3, current: 0, best: 6 },
+      { habitId: "a", name: "A", schedule: [0, 1, 2, 3, 4, 5, 6], totalCompleted: 5, current: 2, best: 4, completedKeys: [] },
+      { habitId: "b", name: "B", schedule: [0, 1, 2, 3, 4, 5, 6], totalCompleted: 3, current: 0, best: 6, completedKeys: [] },
     ];
     expect(overallStats(stats)).toEqual({ habits: 2, totalCompleted: 8, bestOverall: 6 });
   });
 
   it("handles empty input", () => {
     expect(overallStats([])).toEqual({ habits: 0, totalCompleted: 0, bestOverall: 0 });
+  });
+});
+
+describe("habitStats data layer", () => {
+  it("returns color, schedule, and completed keys alongside the existing totals", async () => {
+    const habit = await createHabit({
+      userId: "u1",
+      name: "Flute",
+      type: "checkbox",
+      color: "#336699",
+      schedule: [1, 2, 3, 4, 5],
+    });
+    await setLog({ userId: "u1", habitId: habit._id, date: "2026-12-14", type: "checkbox", value: true });
+    await setLog({ userId: "u1", habitId: habit._id, date: "2026-12-15", type: "checkbox", value: true });
+
+    const [stat] = await habitStats("u1", "2026-12-17");
+    expect(stat.color).toBe("#336699");
+    expect(stat.schedule).toEqual([1, 2, 3, 4, 5]);
+    expect(stat.completedKeys).toEqual(["2026-12-14", "2026-12-15"]);
   });
 });
