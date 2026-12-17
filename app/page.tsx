@@ -11,6 +11,7 @@ import { HabitRow } from "@/components/HabitRow";
 import { CalendarSection } from "@/components/CalendarSection";
 import { HeatmapStrip } from "@/components/HeatmapStrip";
 import { VerifyBanner } from "@/components/VerifyBanner";
+import { CoachCard } from "@/components/CoachCard";
 
 export default async function HomePage() {
   const userId = await ownerUserId();
@@ -45,6 +46,7 @@ export default async function HomePage() {
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-6">
       {account && !account.emailVerified ? <VerifyBanner /> : null}
+      <CoachCard />
       <header className="flex items-end justify-between">
         <div>
           <p className="hg-eyebrow">habit garden</p>
