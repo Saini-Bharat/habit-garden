@@ -12,7 +12,7 @@ export function QuickAdd() {
   return (
     <div className="mb-4">
       <div className="flex gap-2">
-        <input className="hg-field flex-1" placeholder="Describe a habit, e.g. practice flute 20 min every weekday" value={text} onChange={(e) => setText(e.target.value)} />
+        <input aria-label="Describe a habit" className="hg-field flex-1" placeholder="Describe a habit, e.g. practice flute 20 min every weekday" value={text} onChange={(e) => setText(e.target.value)} />
         <button
           type="button"
           className="hg-btn text-sm"

@@ -17,6 +17,7 @@ export function BadgeRow({ best, color }: { best: number; color?: string }) {
             key={threshold}
             role="listitem"
             title={isEarned ? BADGE_LABELS[threshold] : `${BADGE_LABELS[threshold]} (locked)`}
+            aria-label={isEarned ? BADGE_LABELS[threshold] : `${BADGE_LABELS[threshold]} (locked)`}
             className={isEarned ? "hg-badge hg-badge-earned" : "hg-badge"}
             style={isEarned ? { color: color ?? "var(--green)" } : undefined}
           >
