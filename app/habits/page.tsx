@@ -4,6 +4,7 @@ import { listHabits } from "@/lib/habits";
 import { createHabitAction, updateHabitAction, archiveHabitAction, reorderHabitsAction } from "@/actions/habits";
 import { HabitForm } from "@/components/HabitForm";
 import { HabitAdminRow } from "@/components/HabitAdminRow";
+import { QuickAdd } from "@/components/QuickAdd";
 import { redirect } from "next/navigation";
 
 export default async function HabitsPage() {
@@ -30,6 +31,7 @@ export default async function HabitsPage() {
           <Link href="/stats" className="hg-link">Stats</Link>
         </nav>
       </header>
+      <QuickAdd />
       <section className="hg-card mb-8 p-4">
         <h2 className="hg-display mb-3 text-2xl">Add a habit</h2>
         <HabitForm action={createHabitAction} submitLabel="Add" />
