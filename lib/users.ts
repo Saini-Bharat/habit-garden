@@ -1,5 +1,6 @@
 import { Schema, model, models, type Model } from "mongoose";
 import { connectDb } from "./db";
+import { generateToken } from "./tokens";
 
 export type CredentialsUser = {
   id: string;
@@ -18,6 +19,7 @@ const UserSchema = new Schema(
   { strict: false, collection: "users" }
 );
 UserSchema.index({ email: 1 }, { unique: true, sparse: true });
+UserSchema.index({ gardenShareToken: 1 }, { unique: true, sparse: true });
 
 type UserDoc = { _id: unknown; email?: string; name?: string; passwordHash?: string };
 export const User: Model<UserDoc> =
@@ -88,4 +90,40 @@ export async function getCachedInsight(id: string): Promise<{ text: string; at: 
 export async function setCachedInsight(id: string, text: string): Promise<void> {
   await connectDb();
   await User.updateOne({ _id: id }, { $set: { coachInsight: text, coachInsightAt: new Date() } });
+}
+
+export async function getGardenShareToken(userId: string): Promise<string | null> {
+  await connectDb();
+  const doc = await User.findById(userId).lean();
+  const d = doc as Record<string, unknown> | null;
+  return d && typeof d.gardenShareToken === "string" ? d.gardenShareToken : null;
+}
+
+export async function enableGardenShare(userId: string): Promise<string> {
+  await connectDb();
+  const existing = await getGardenShareToken(userId);
+  if (existing) return existing;
+  const token = generateToken();
+  await User.updateOne({ _id: userId }, { $set: { gardenShareToken: token } });
+  return token;
+}
+
+export async function disableGardenShare(userId: string): Promise<void> {
+  await connectDb();
+  await User.updateOne({ _id: userId }, { $set: { gardenShareToken: null } });
+}
+
+export async function regenerateGardenShare(userId: string): Promise<string> {
+  await connectDb();
+  const token = generateToken();
+  await User.updateOne({ _id: userId }, { $set: { gardenShareToken: token } });
+  return token;
+}
+
+export async function getUserByGardenShareToken(token: string): Promise<{ id: string; name?: string } | null> {
+  await connectDb();
+  const doc = await User.findOne({ gardenShareToken: token }).lean();
+  if (!doc) return null;
+  const d = doc as Record<string, unknown>;
+  return { id: String(d._id), name: d.name as string | undefined };
 }

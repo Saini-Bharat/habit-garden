@@ -9,6 +9,11 @@ import {
   updatePasswordByEmail,
   getCachedInsight,
   setCachedInsight,
+  getGardenShareToken,
+  enableGardenShare,
+  disableGardenShare,
+  regenerateGardenShare,
+  getUserByGardenShareToken,
 } from "@/lib/users";
 
 beforeAll(async () => {
@@ -63,5 +68,33 @@ describe("users data layer", () => {
     const got = await getCachedInsight(u.id);
     expect(got?.text).toBe("Keep going on flute.");
     expect(got?.at).toBeInstanceOf(Date);
+  });
+
+  it("manages garden sharing: enable is idempotent, regenerate issues a new token, disable clears it", async () => {
+    const u = await createCredentialsUser({ name: "A", email: "share@example.com", passwordHash: "h" });
+    expect(await getGardenShareToken(u.id)).toBeNull();
+
+    const token1 = await enableGardenShare(u.id);
+    expect(token1).toBeTruthy();
+    expect(await getGardenShareToken(u.id)).toBe(token1);
+
+    const token1Again = await enableGardenShare(u.id);
+    expect(token1Again).toBe(token1);
+
+    const token2 = await regenerateGardenShare(u.id);
+    expect(token2).not.toBe(token1);
+    expect(await getGardenShareToken(u.id)).toBe(token2);
+
+    await disableGardenShare(u.id);
+    expect(await getGardenShareToken(u.id)).toBeNull();
+  });
+
+  it("looks up a user by their garden share token, and returns null for an unknown token", async () => {
+    const u = await createCredentialsUser({ name: "Bharat", email: "lookup@example.com", passwordHash: "h" });
+    const token = await enableGardenShare(u.id);
+    const found = await getUserByGardenShareToken(token);
+    expect(found?.id).toBe(u.id);
+    expect(found?.name).toBe("Bharat");
+    expect(await getUserByGardenShareToken("not-a-real-token")).toBeNull();
   });
 });
