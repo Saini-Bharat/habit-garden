@@ -110,7 +110,7 @@ export async function enableGardenShare(userId: string): Promise<string> {
 
 export async function disableGardenShare(userId: string): Promise<void> {
   await connectDb();
-  await User.updateOne({ _id: userId }, { $set: { gardenShareToken: null } });
+  await User.updateOne({ _id: userId }, { $unset: { gardenShareToken: "" } });
 }
 
 export async function regenerateGardenShare(userId: string): Promise<string> {

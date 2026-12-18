@@ -97,4 +97,15 @@ describe("users data layer", () => {
     expect(found?.name).toBe("Bharat");
     expect(await getUserByGardenShareToken("not-a-real-token")).toBeNull();
   });
+
+  it("lets multiple users disable garden sharing without a unique-index collision", async () => {
+    const a = await createCredentialsUser({ name: "A", email: "disable-a@example.com", passwordHash: "h" });
+    const b = await createCredentialsUser({ name: "B", email: "disable-b@example.com", passwordHash: "h" });
+    await enableGardenShare(a.id);
+    await enableGardenShare(b.id);
+    await disableGardenShare(a.id);
+    await disableGardenShare(b.id);
+    expect(await getGardenShareToken(a.id)).toBeNull();
+    expect(await getGardenShareToken(b.id)).toBeNull();
+  });
 });
