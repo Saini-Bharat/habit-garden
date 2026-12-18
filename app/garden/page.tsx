@@ -4,9 +4,7 @@ import { ownerUserId } from "@/auth";
 import { habitStats } from "@/lib/stats";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
-import { BADGE_THRESHOLDS, WEEKLY_BADGE_THRESHOLDS } from "@/lib/badges";
-import { plantStage } from "@/lib/plantStage";
-import { PlantIcon } from "@/components/PlantIcon";
+import { PlantGarden } from "@/components/PlantGarden";
 
 export default async function GardenPage() {
   const userId = await ownerUserId();
@@ -36,28 +34,7 @@ export default async function GardenPage() {
           <p className="hg-muted">Your garden is empty for now. <Link className="hg-link" href="/habits">Add your first habit.</Link></p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {stats.map((s) => {
-            const thresholds = s.targetType === "weekly" ? WEEKLY_BADGE_THRESHOLDS : BADGE_THRESHOLDS;
-            const stage = plantStage(s.current, s.best, thresholds);
-            const dormant = stage === "seed" || stage === "wilted";
-            const unit = s.targetType === "weekly" ? "week" : "day";
-            return (
-              <div key={s.habitId} className="hg-card flex flex-col items-center gap-2 p-4 text-center">
-                <span className="text-sm font-semibold">{s.emoji} {s.name}</span>
-                <span
-                  className={dormant ? "hg-plant hg-plant-dormant" : "hg-plant"}
-                  style={dormant ? undefined : { color: s.color ?? "var(--green)" }}
-                >
-                  <PlantIcon stage={stage} className="hg-plant-icon" />
-                </span>
-                <span className="hg-muted text-xs">
-                  {s.current > 0 ? `${s.current} ${s.current === 1 ? unit : `${unit}s`} going` : "not growing yet"}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        <PlantGarden stats={stats} />
       )}
     </main>
   );
