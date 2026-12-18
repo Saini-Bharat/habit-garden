@@ -10,5 +10,5 @@ const { auth } = NextAuth(authConfig);
 export const middleware = auth;
 
 export const config = {
-  matcher: ["/((?!api/auth|login|signup|forgot|reset|verify|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api/auth|login|signup|forgot|reset|verify|visit|_next/static|_next/image|favicon.ico).*)"],
 };
