@@ -26,6 +26,7 @@ export default async function StatsPage() {
         <nav className="flex gap-4 text-sm">
           <Link href="/" className="hg-link">Today</Link>
           <Link href="/review" className="hg-link">Review</Link>
+          <Link href="/garden" className="hg-link">Garden</Link>
         </nav>
       </header>
 

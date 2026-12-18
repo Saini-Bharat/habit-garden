@@ -61,6 +61,7 @@ export default async function HomePage() {
           <Link className="hg-link" href="/stats">Stats</Link>
           <Link className="hg-link" href="/habits">Habits</Link>
           <Link className="hg-link" href="/review">Review</Link>
+          <Link className="hg-link" href="/garden">Garden</Link>
         </nav>
       </header>
 

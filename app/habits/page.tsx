@@ -30,6 +30,7 @@ export default async function HabitsPage() {
           <Link href="/" className="hg-link">Today</Link>
           <Link href="/stats" className="hg-link">Stats</Link>
           <Link href="/review" className="hg-link">Review</Link>
+          <Link href="/garden" className="hg-link">Garden</Link>
         </nav>
       </header>
       <QuickAdd />
