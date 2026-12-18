@@ -4,7 +4,9 @@ import { ownerUserId } from "@/auth";
 import { habitStats } from "@/lib/stats";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
+import { getGardenShareToken } from "@/lib/users";
 import { PlantGarden } from "@/components/PlantGarden";
+import { GardenShareControl } from "@/components/GardenShareControl";
 
 export default async function GardenPage() {
   const userId = await ownerUserId();
@@ -13,6 +15,7 @@ export default async function GardenPage() {
   const tz = await getTimeZone();
   const today = toDayKeyTz(new Date(), tz);
   const stats = await habitStats(userId, today);
+  const shareToken = await getGardenShareToken(userId);
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-6">
@@ -28,6 +31,8 @@ export default async function GardenPage() {
           <Link className="hg-link" href="/review">Review</Link>
         </nav>
       </header>
+
+      <GardenShareControl token={shareToken} />
 
       {stats.length === 0 ? (
         <div className="hg-card p-6">
