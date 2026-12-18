@@ -28,6 +28,7 @@ export default async function ReviewPage() {
           <Link className="hg-link" href="/">Today</Link>
           <Link className="hg-link" href="/stats">Stats</Link>
           <Link className="hg-link" href="/habits">Habits</Link>
+          <Link className="hg-link" href="/garden">Garden</Link>
         </nav>
       </header>
 
