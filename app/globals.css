@@ -356,6 +356,28 @@ body {
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+
+  /* A plant slot on the garden page: full color while thriving, muted while dormant */
+  .hg-plant {
+    display: inline-grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    color: var(--ink-soft);
+  }
+  .hg-plant-dormant {
+    opacity: 0.6;
+    filter: grayscale(1);
+  }
+  .hg-plant-icon {
+    width: 80%;
+    height: 80%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
