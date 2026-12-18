@@ -48,6 +48,10 @@ export default async function ReviewPage() {
             <Tile label="Habits" value={review.habits.length} />
           </div>
 
+          <div className="text-right">
+            <a className="hg-link text-sm" href="/review/card" download="habit-garden-year.png">Download a shareable card</a>
+          </div>
+
           {review.topHabit ? (
             <div className="hg-card p-4">
               <p className="hg-eyebrow">top habit</p>
