@@ -21,9 +21,15 @@ describe("toGardenPlants", () => {
     const plants = toGardenPlants([
       stat({ habitId: "a", name: "Flute", emoji: "🎻", color: "#336699", current: 10, best: 10 }),
     ]);
-    expect(plants).toEqual([
-      { habitId: "a", name: "Flute", emoji: "🎻", color: "#336699", stage: "leaf", current: 10, unit: "day" },
-    ]);
+    expect(plants[0]).toMatchObject({
+      habitId: "a",
+      name: "Flute",
+      emoji: "🎻",
+      color: "#336699",
+      stage: "leaf",
+      current: 10,
+      unit: "day",
+    });
   });
 
   it("selects the weekly threshold set and unit for a weekly-target habit", () => {
@@ -36,6 +42,52 @@ describe("toGardenPlants", () => {
 
   it("never includes completedKeys or any field beyond the documented view model", () => {
     const [plant] = toGardenPlants([stat({ habitId: "c" })]);
-    expect(Object.keys(plant).sort()).toEqual(["color", "current", "emoji", "habitId", "name", "stage", "unit"]);
+    expect(Object.keys(plant).sort()).toEqual([
+      "color",
+      "current",
+      "emoji",
+      "growth",
+      "habitId",
+      "name",
+      "species",
+      "stage",
+      "unit",
+    ]);
+  });
+
+  it("assigns the same species to the same habitId every time", () => {
+    const first = toGardenPlants([stat({ habitId: "same-habit" })])[0].species;
+    const second = toGardenPlants([stat({ habitId: "same-habit" })])[0].species;
+    expect(second).toBe(first);
+  });
+
+  it("spreads different habitIds across more than one species", () => {
+    const ids = ["h1", "h2", "h3", "h4", "h5", "h6", "h7", "h8", "h9", "h10"];
+    const species = new Set(ids.map((id) => toGardenPlants([stat({ habitId: id })])[0].species));
+    expect(species.size).toBeGreaterThan(1);
+  });
+
+  it("floors growth at 0.08 for a brand new daily habit", () => {
+    const [plant] = toGardenPlants([stat({ habitId: "d", current: 0, best: 0 })]);
+    expect(plant.growth).toBeCloseTo(0.08);
+  });
+
+  it("scales growth proportionally to the top daily threshold", () => {
+    const [plant] = toGardenPlants([stat({ habitId: "e", current: 50, best: 50 })]);
+    expect(plant.growth).toBeCloseTo(0.5);
+  });
+
+  it("reaches growth 1 exactly at the top daily threshold and clamps beyond it", () => {
+    const atTop = toGardenPlants([stat({ habitId: "f", current: 100, best: 100 })])[0];
+    expect(atTop.growth).toBe(1);
+    const beyondTop = toGardenPlants([stat({ habitId: "g", current: 150, best: 150 })])[0];
+    expect(beyondTop.growth).toBe(1);
+  });
+
+  it("scales growth against the weekly top threshold for weekly-target habits", () => {
+    const [plant] = toGardenPlants([
+      stat({ habitId: "i", targetType: "weekly", current: 26, best: 26 }),
+    ]);
+    expect(plant.growth).toBeCloseTo(0.5);
   });
 });
