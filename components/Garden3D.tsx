@@ -43,7 +43,12 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
               setSelectedId(plant.habitId);
             }}
           >
-            <PlantMesh stage={plant.stage} color={plant.color ?? DEFAULT_COLOR} />
+            <PlantMesh
+              stage={plant.stage}
+              species={plant.species}
+              growth={plant.growth}
+              color={plant.color ?? DEFAULT_COLOR}
+            />
           </group>
         ))}
         <OrbitControls enablePan={false} minDistance={3} maxDistance={14} maxPolarAngle={Math.PI / 2.1} />
