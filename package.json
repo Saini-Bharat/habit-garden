@@ -13,6 +13,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
     "@auth/mongodb-adapter": "^3.11.3",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "bcryptjs": "^3.0.3",
     "mongodb": "^6.22.0",
     "mongoose": "^9.13.5",
@@ -20,7 +22,8 @@
     "next-auth": "^5.0.0-beta.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "resend": "^6.45.0"
+    "resend": "^6.45.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -28,6 +31,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
