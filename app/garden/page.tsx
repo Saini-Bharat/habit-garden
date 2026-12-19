@@ -5,7 +5,9 @@ import { habitStats } from "@/lib/stats";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
 import { getGardenShareToken } from "@/lib/users";
+import { toGardenPlants } from "@/lib/gardenPlants";
 import { PlantGarden } from "@/components/PlantGarden";
+import { Garden3DLoader } from "@/components/Garden3DLoader";
 import { GardenShareControl } from "@/components/GardenShareControl";
 
 export default async function GardenPage() {
@@ -39,7 +41,7 @@ export default async function GardenPage() {
           <p className="hg-muted">Your garden is empty for now. <Link className="hg-link" href="/habits">Add your first habit.</Link></p>
         </div>
       ) : (
-        <PlantGarden stats={stats} />
+        <Garden3DLoader plants={toGardenPlants(stats)} fallback={<PlantGarden stats={stats} />} />
       )}
     </main>
   );
