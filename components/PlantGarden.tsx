@@ -3,6 +3,11 @@ import { plantStage } from "@/lib/plantStage";
 import { PlantIcon } from "@/components/PlantIcon";
 import type { HabitStat } from "@/lib/stats";
 
+// Keep this a server component (no "use client"). It's rendered on the
+// public, unauthenticated /visit/[token] page with the owner's full
+// HabitStat[] as a prop, including completedKeys; a client component would
+// ship that entire history to the visitor's browser instead of just the
+// rendered HTML.
 export function PlantGarden({ stats }: { stats: HabitStat[] }) {
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
