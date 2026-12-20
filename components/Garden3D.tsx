@@ -125,11 +125,14 @@ function WalkingAvatar({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => pressed.current.add(event.key.toLowerCase());
     const onKeyUp = (event: KeyboardEvent) => pressed.current.delete(event.key.toLowerCase());
+    const onBlur = () => pressed.current.clear();
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
     };
   }, []);
 
