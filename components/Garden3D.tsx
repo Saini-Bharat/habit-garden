@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Sparkles } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette, N8AO } from "@react-three/postprocessing";
 import type { Group, Mesh, Object3D } from "three";
+import { Vector3 } from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import type { RefObject } from "react";
 import { PlantMesh } from "@/components/PlantMesh";
 import { TreeMesh } from "@/components/plants/Tree";
 import { GardenHouse } from "@/components/GardenHouse";
+import { GardenAvatar } from "@/components/GardenAvatar";
+import { MobileJoystick } from "@/components/MobileJoystick";
 import type { GardenPlant } from "@/lib/gardenPlants";
 
 const COLUMNS = 3;
@@ -26,6 +31,14 @@ const DECORATIVE_TREE_ANGLES = [0.5, 1.3, 2.6, 3.9, 5.5];
 const GRASS_BLADE_COLOR = "#6f9152";
 const GRASS_BLADE_ANGLES = [0.2, 0.9, 1.6, 2.1, 2.8, 3.4, 4.0, 4.6, 5.2, 5.8];
 const GRASS_BLADE_RADIUS_FRACTIONS = [0.3, 0.55, 0.75, 0.4, 0.65, 0.85, 0.35, 0.6, 0.8, 0.45];
+const AVATAR_SPEED = 2.5;
+const AVATAR_RADIUS = 0.25;
+const PLANT_COLLISION_RADIUS = 0.4;
+const TREE_COLLISION_RADIUS = 0.55;
+const HOUSE_COLLISION_RADIUS = 0.9;
+
+type Obstacle = { x: number; z: number; radius: number };
+type JoystickInput = { x: number; z: number };
 
 function positionFor(index: number, total: number): [number, number, number] {
   const columns = Math.min(COLUMNS, total);
@@ -92,6 +105,87 @@ function SwayingPlant({
   );
 }
 
+function WalkingAvatar({
+  spawn,
+  obstacles,
+  boundaryRadius,
+  joystick,
+  controlsRef,
+}: {
+  spawn: [number, number, number];
+  obstacles: Obstacle[];
+  boundaryRadius: number;
+  joystick: RefObject<JoystickInput>;
+  controlsRef: RefObject<OrbitControlsImpl | null>;
+}) {
+  const ref = useRef<Group>(null);
+  const pressed = useRef<Set<string>>(new Set());
+  const { camera } = useThree();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => pressed.current.add(event.key.toLowerCase());
+    const onKeyUp = (event: KeyboardEvent) => pressed.current.delete(event.key.toLowerCase());
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.traverse((object: Object3D) => {
+      if ((object as Mesh).isMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!controlsRef.current) return;
+    controlsRef.current.target.set(spawn[0], 0.5, spawn[2]);
+    controlsRef.current.update();
+  }, []);
+
+  useFrame((_, delta) => {
+    if (!ref.current) return;
+    const move = new Vector3();
+    if (pressed.current.has("w") || pressed.current.has("arrowup")) move.z -= 1;
+    if (pressed.current.has("s") || pressed.current.has("arrowdown")) move.z += 1;
+    if (pressed.current.has("a") || pressed.current.has("arrowleft")) move.x -= 1;
+    if (pressed.current.has("d") || pressed.current.has("arrowright")) move.x += 1;
+    move.x += joystick.current.x;
+    move.z += joystick.current.z;
+    if (move.lengthSq() === 0) return;
+    move.normalize().multiplyScalar(AVATAR_SPEED * delta);
+
+    const nextX = ref.current.position.x + move.x;
+    const nextZ = ref.current.position.z + move.z;
+    const withinBounds = Math.hypot(nextX, nextZ) <= boundaryRadius;
+    const blocked = obstacles.some((o) => Math.hypot(nextX - o.x, nextZ - o.z) < o.radius + AVATAR_RADIUS);
+    if (!withinBounds || blocked) return;
+
+    ref.current.position.x = nextX;
+    ref.current.position.z = nextZ;
+    ref.current.rotation.y = Math.atan2(move.x, move.z);
+
+    camera.position.x += move.x;
+    camera.position.z += move.z;
+    if (controlsRef.current) {
+      controlsRef.current.target.set(ref.current.position.x, 0.5, ref.current.position.z);
+      controlsRef.current.update();
+    }
+  });
+
+  return (
+    <group ref={ref} position={spawn}>
+      <GardenAvatar />
+    </group>
+  );
+}
+
 export function Garden3D({ plants }: { plants: GardenPlant[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlant = plants.find((p) => p.habitId === selectedId) ?? null;
@@ -101,10 +195,24 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
   const groundRadius = Math.max(4, plants.length * 0.9);
   const sceneRadius = groundRadius + BACKDROP_MARGIN;
   const housePosition: [number, number, number] = [0, 0, -(sceneRadius - 0.8)];
+  const avatarSpawn: [number, number, number] = [sceneRadius * 0.3, 0, sceneRadius * 0.3];
+  const plantPositions = plants.map((_, index) => positionFor(index, plants.length));
+  const decorativeTreePositions: [number, number, number][] = DECORATIVE_TREE_ANGLES.map((angle) => [
+    Math.cos(angle) * (sceneRadius - 0.6),
+    0,
+    Math.sin(angle) * (sceneRadius - 0.6),
+  ]);
+  const obstacles: Obstacle[] = [
+    ...plantPositions.map(([x, , z]) => ({ x, z, radius: PLANT_COLLISION_RADIUS })),
+    ...decorativeTreePositions.map(([x, , z]) => ({ x, z, radius: TREE_COLLISION_RADIUS })),
+    { x: housePosition[0], z: housePosition[2], radius: HOUSE_COLLISION_RADIUS },
+  ];
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const joystick = useRef<JoystickInput>({ x: 0, z: 0 });
 
   return (
     <div style={{ position: "relative", height: 420, borderRadius: 16, overflow: "hidden" }}>
-      <Canvas shadows camera={{ position: [0, 4.5, 6], fov: 45 }}>
+      <Canvas shadows camera={{ position: [avatarSpawn[0], 4.5, avatarSpawn[2] + 6], fov: 45 }}>
         <ambientLight intensity={0.4} />
         <directionalLight
           position={[4, 6, 4]}
@@ -135,12 +243,8 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
             </mesh>
           );
         })}
-        {DECORATIVE_TREE_ANGLES.map((angle, i) => (
-          <group
-            key={`decorative-tree-${i}`}
-            position={[Math.cos(angle) * (sceneRadius - 0.6), 0, Math.sin(angle) * (sceneRadius - 0.6)]}
-            scale={[1.3, 1.3, 1.3]}
-          >
+        {decorativeTreePositions.map((position, i) => (
+          <group key={`decorative-tree-${i}`} position={position} scale={[1.3, 1.3, 1.3]}>
             <TreeMesh stage="flower" growth={1} color={DECORATIVE_TREE_COLOR} />
           </group>
         ))}
@@ -158,13 +262,21 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
           <SwayingPlant
             key={plant.habitId}
             plant={plant}
-            position={positionFor(index, plants.length)}
+            position={plantPositions[index]}
             phase={index * 0.7}
             selected={plant.habitId === selectedId}
             onSelect={() => setSelectedId(plant.habitId)}
           />
         ))}
+        <WalkingAvatar
+          spawn={avatarSpawn}
+          obstacles={obstacles}
+          boundaryRadius={sceneRadius - 0.3}
+          joystick={joystick}
+          controlsRef={controlsRef}
+        />
         <OrbitControls
+          ref={controlsRef}
           enablePan={false}
           minDistance={3}
           maxDistance={Math.max(14, sceneRadius * 1.8)}
@@ -176,6 +288,7 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
           <Vignette offset={0.3} darkness={0.5} />
         </EffectComposer>
       </Canvas>
+      <MobileJoystick inputRef={joystick} />
       {houseSelected ? (
         <div
           className="hg-card absolute bottom-3 left-3 p-3 text-sm"
