@@ -207,7 +207,8 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlant = plants.find((p) => p.habitId === selectedId) ?? null;
   const houseSelected = selectedId === HOUSE_SELECTION_ID;
-  const longestStreakPlant = plants.reduce((best, p) => (p.current > best.current ? p : best), plants[0]);
+  const longestStreakPlant =
+    plants.length > 0 ? plants.reduce((best, p) => (p.current > best.current ? p : best), plants[0]) : null;
   const groundRadius = Math.max(4, plants.length * 0.9);
   const sceneRadius = groundRadius + BACKDROP_MARGIN;
   const housePosition: [number, number, number] = [0, 0, -(sceneRadius - 0.8)];
@@ -295,10 +296,12 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
         >
           <p className="font-semibold">Your garden</p>
           <p className="hg-muted">{plants.length} {plants.length === 1 ? "habit" : "habits"} growing</p>
-          <p className="hg-muted">
-            Longest streak: {longestStreakPlant.name}, {longestStreakPlant.current}{" "}
-            {longestStreakPlant.current === 1 ? longestStreakPlant.unit : `${longestStreakPlant.unit}s`}
-          </p>
+          {longestStreakPlant ? (
+            <p className="hg-muted">
+              Longest streak: {longestStreakPlant.name}, {longestStreakPlant.current}{" "}
+              {longestStreakPlant.current === 1 ? longestStreakPlant.unit : `${longestStreakPlant.unit}s`}
+            </p>
+          ) : null}
         </div>
       ) : selectedPlant ? (
         <div
