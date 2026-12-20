@@ -6,6 +6,8 @@ import { OrbitControls, Sparkles } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette, N8AO } from "@react-three/postprocessing";
 import type { Group, Mesh, Object3D } from "three";
 import { PlantMesh } from "@/components/PlantMesh";
+import { TreeMesh } from "@/components/plants/Tree";
+import { GardenHouse } from "@/components/GardenHouse";
 import type { GardenPlant } from "@/lib/gardenPlants";
 
 const COLUMNS = 3;
@@ -17,6 +19,13 @@ const SWAY_AMPLITUDE = 0.05;
 const DORMANT_SWAY_AMPLITUDE = 0.012;
 const SUN_COLOR = "#fff4e0";
 const FILL_COLOR = "#cde3ff";
+const BACKDROP_MARGIN = 2.5;
+const HOUSE_SELECTION_ID = "house";
+const DECORATIVE_TREE_COLOR = "#4f6e39";
+const DECORATIVE_TREE_ANGLES = [0.5, 1.3, 2.6, 3.9, 5.5];
+const GRASS_BLADE_COLOR = "#6f9152";
+const GRASS_BLADE_ANGLES = [0.2, 0.9, 1.6, 2.1, 2.8, 3.4, 4.0, 4.6, 5.2, 5.8];
+const GRASS_BLADE_RADIUS_FRACTIONS = [0.3, 0.55, 0.75, 0.4, 0.65, 0.85, 0.35, 0.6, 0.8, 0.45];
 
 function positionFor(index: number, total: number): [number, number, number] {
   const columns = Math.min(COLUMNS, total);
@@ -85,8 +94,12 @@ function SwayingPlant({
 
 export function Garden3D({ plants }: { plants: GardenPlant[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected = plants.find((p) => p.habitId === selectedId) ?? null;
+  const selectedPlant = plants.find((p) => p.habitId === selectedId) ?? null;
+  const houseSelected = selectedId === HOUSE_SELECTION_ID;
+  const longestStreakPlant = plants.reduce((best, p) => (p.current > best.current ? p : best), plants[0]);
   const groundRadius = Math.max(4, plants.length * 0.9);
+  const sceneRadius = groundRadius + BACKDROP_MARGIN;
+  const housePosition: [number, number, number] = [0, 0, -(sceneRadius - 0.8)];
 
   return (
     <div style={{ position: "relative", height: 420, borderRadius: 16, overflow: "hidden" }}>
@@ -105,9 +118,41 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
         />
         <directionalLight position={[-4, 3, -3]} intensity={0.3} color={FILL_COLOR} />
         <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[groundRadius, 48]} />
+          <circleGeometry args={[sceneRadius, 48]} />
           <meshStandardMaterial color={GROUND_COLOR} />
         </mesh>
+        {GRASS_BLADE_ANGLES.map((angle, i) => {
+          const radius = GRASS_BLADE_RADIUS_FRACTIONS[i] * sceneRadius;
+          return (
+            <mesh
+              key={`grass-blade-${i}`}
+              position={[Math.cos(angle) * radius, 0.06, Math.sin(angle) * radius]}
+              rotation={[0, angle, 0.15]}
+            >
+              <coneGeometry args={[0.02, 0.12, 4]} />
+              <meshStandardMaterial color={GRASS_BLADE_COLOR} />
+            </mesh>
+          );
+        })}
+        {DECORATIVE_TREE_ANGLES.map((angle, i) => (
+          <group
+            key={`decorative-tree-${i}`}
+            position={[Math.cos(angle) * (sceneRadius - 0.6), 0, Math.sin(angle) * (sceneRadius - 0.6)]}
+            scale={[1.3, 1.3, 1.3]}
+          >
+            <TreeMesh stage="flower" growth={1} color={DECORATIVE_TREE_COLOR} />
+          </group>
+        ))}
+        <group
+          position={housePosition}
+          scale={[1.3, 1.3, 1.3]}
+          onClick={(event) => {
+            event.stopPropagation();
+            setSelectedId(HOUSE_SELECTION_ID);
+          }}
+        >
+          <GardenHouse />
+        </group>
         {plants.map((plant, index) => (
           <SwayingPlant
             key={plant.habitId}
@@ -118,24 +163,43 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
             onSelect={() => setSelectedId(plant.habitId)}
           />
         ))}
-        <OrbitControls enablePan={false} minDistance={3} maxDistance={14} maxPolarAngle={Math.PI / 2.1} />
+        <OrbitControls
+          enablePan={false}
+          minDistance={3}
+          maxDistance={Math.max(14, sceneRadius * 1.8)}
+          maxPolarAngle={Math.PI / 2.1}
+        />
         <EffectComposer enableNormalPass>
           <N8AO aoRadius={0.5} intensity={1.5} />
           <Bloom luminanceThreshold={0.6} luminanceSmoothing={0.2} intensity={0.5} />
           <Vignette offset={0.3} darkness={0.5} />
         </EffectComposer>
       </Canvas>
-      {selected ? (
+      {houseSelected ? (
         <div
           className="hg-card absolute bottom-3 left-3 p-3 text-sm"
           onClick={() => setSelectedId(null)}
           role="button"
           tabIndex={0}
         >
-          <p className="font-semibold">{selected.emoji} {selected.name}</p>
+          <p className="font-semibold">Your garden</p>
+          <p className="hg-muted">{plants.length} {plants.length === 1 ? "habit" : "habits"} growing</p>
           <p className="hg-muted">
-            {selected.current > 0
-              ? `${selected.current} ${selected.current === 1 ? selected.unit : `${selected.unit}s`} going`
+            Longest streak: {longestStreakPlant.name}, {longestStreakPlant.current}{" "}
+            {longestStreakPlant.current === 1 ? longestStreakPlant.unit : `${longestStreakPlant.unit}s`}
+          </p>
+        </div>
+      ) : selectedPlant ? (
+        <div
+          className="hg-card absolute bottom-3 left-3 p-3 text-sm"
+          onClick={() => setSelectedId(null)}
+          role="button"
+          tabIndex={0}
+        >
+          <p className="font-semibold">{selectedPlant.emoji} {selectedPlant.name}</p>
+          <p className="hg-muted">
+            {selectedPlant.current > 0
+              ? `${selectedPlant.current} ${selectedPlant.current === 1 ? selectedPlant.unit : `${selectedPlant.unit}s`} going`
               : "not growing yet"}
           </p>
         </div>
