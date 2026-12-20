@@ -296,7 +296,7 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
         >
           <p className="font-semibold">Your garden</p>
           <p className="hg-muted">{plants.length} {plants.length === 1 ? "habit" : "habits"} growing</p>
-          {longestStreakPlant ? (
+          {longestStreakPlant && longestStreakPlant.current > 0 ? (
             <p className="hg-muted">
               Longest streak: {longestStreakPlant.name}, {longestStreakPlant.current}{" "}
               {longestStreakPlant.current === 1 ? longestStreakPlant.unit : `${longestStreakPlant.unit}s`}
