@@ -54,6 +54,7 @@ export function MobileJoystick({ inputRef }: { inputRef: RefObject<{ x: number; 
         if (dragging.current) updateFromPointer(event.clientX, event.clientY);
       }}
       onPointerUp={reset}
+      onPointerCancel={reset}
       onPointerLeave={() => {
         if (dragging.current) reset();
       }}
