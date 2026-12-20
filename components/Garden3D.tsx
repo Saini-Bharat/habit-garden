@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Sparkles } from "@react-three/drei";
-import type { Group } from "three";
+import { EffectComposer, Bloom, Vignette, N8AO } from "@react-three/postprocessing";
+import type { Group, Mesh, Object3D } from "three";
 import { PlantMesh } from "@/components/PlantMesh";
 import type { GardenPlant } from "@/lib/gardenPlants";
 
@@ -14,6 +15,8 @@ const DEFAULT_COLOR = "#4f6e39";
 const SWAY_SPEED = 1.1;
 const SWAY_AMPLITUDE = 0.05;
 const DORMANT_SWAY_AMPLITUDE = 0.012;
+const SUN_COLOR = "#fff4e0";
+const FILL_COLOR = "#cde3ff";
 
 function positionFor(index: number, total: number): [number, number, number] {
   const columns = Math.min(COLUMNS, total);
@@ -48,6 +51,16 @@ function SwayingPlant({
     }
   });
 
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.traverse((object: Object3D) => {
+      if ((object as Mesh).isMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+  }, []);
+
   return (
     <group
       ref={ref}
@@ -73,14 +86,26 @@ function SwayingPlant({
 export function Garden3D({ plants }: { plants: GardenPlant[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = plants.find((p) => p.habitId === selectedId) ?? null;
+  const groundRadius = Math.max(4, plants.length * 0.9);
 
   return (
     <div style={{ position: "relative", height: 420, borderRadius: 16, overflow: "hidden" }}>
-      <Canvas camera={{ position: [0, 4.5, 6], fov: 45 }}>
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[4, 6, 4]} intensity={0.9} />
-        <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[Math.max(4, plants.length * 0.9), 48]} />
+      <Canvas shadows camera={{ position: [0, 4.5, 6], fov: 45 }}>
+        <ambientLight intensity={0.4} />
+        <directionalLight
+          position={[4, 6, 4]}
+          intensity={1.1}
+          color={SUN_COLOR}
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+          shadow-camera-left={-groundRadius}
+          shadow-camera-right={groundRadius}
+          shadow-camera-top={groundRadius}
+          shadow-camera-bottom={-groundRadius}
+        />
+        <directionalLight position={[-4, 3, -3]} intensity={0.3} color={FILL_COLOR} />
+        <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[groundRadius, 48]} />
           <meshStandardMaterial color={GROUND_COLOR} />
         </mesh>
         {plants.map((plant, index) => (
@@ -94,6 +119,11 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
           />
         ))}
         <OrbitControls enablePan={false} minDistance={3} maxDistance={14} maxPolarAngle={Math.PI / 2.1} />
+        <EffectComposer enableNormalPass>
+          <N8AO aoRadius={0.5} intensity={1.5} />
+          <Bloom luminanceThreshold={0.6} luminanceSmoothing={0.2} intensity={0.5} />
+          <Vignette offset={0.3} darkness={0.5} />
+        </EffectComposer>
       </Canvas>
       {selected ? (
         <div
