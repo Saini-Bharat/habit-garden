@@ -143,6 +143,9 @@ function WalkingAvatar({
     });
   }, []);
 
+  // Intentionally mount-only: spawn/controlsRef are deliberately omitted so
+  // this never re-runs on a later render and overwrites the per-frame
+  // follow target set inside useFrame below.
   useEffect(() => {
     if (!controlsRef.current) return;
     controlsRef.current.target.set(spawn[0], 0.5, spawn[2]);
