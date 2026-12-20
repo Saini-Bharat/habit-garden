@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, Sparkles } from "@react-three/drei";
+import type { Group } from "three";
 import { PlantMesh } from "@/components/PlantMesh";
 import type { GardenPlant } from "@/lib/gardenPlants";
 
@@ -10,6 +11,9 @@ const COLUMNS = 3;
 const SPACING = 1.6;
 const GROUND_COLOR = "#fbf6ec";
 const DEFAULT_COLOR = "#4f6e39";
+const SWAY_SPEED = 1.1;
+const SWAY_AMPLITUDE = 0.05;
+const DORMANT_SWAY_AMPLITUDE = 0.012;
 
 function positionFor(index: number, total: number): [number, number, number] {
   const columns = Math.min(COLUMNS, total);
@@ -19,6 +23,51 @@ function positionFor(index: number, total: number): [number, number, number] {
   const x = (col - (columns - 1) / 2) * SPACING;
   const z = (row - (rows - 1) / 2) * SPACING;
   return [x, 0, z];
+}
+
+function SwayingPlant({
+  plant,
+  position,
+  phase,
+  selected,
+  onSelect,
+}: {
+  plant: GardenPlant;
+  position: [number, number, number];
+  phase: number;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const ref = useRef<Group>(null);
+  const dormant = plant.stage === "seed" || plant.stage === "wilted";
+  const amplitude = dormant ? DORMANT_SWAY_AMPLITUDE : SWAY_AMPLITUDE;
+
+  useFrame((state) => {
+    if (ref.current) {
+      ref.current.rotation.z = Math.sin(state.clock.elapsedTime * SWAY_SPEED + phase) * amplitude;
+    }
+  });
+
+  return (
+    <group
+      ref={ref}
+      position={position}
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect();
+      }}
+    >
+      <PlantMesh
+        stage={plant.stage}
+        species={plant.species}
+        growth={plant.growth}
+        color={plant.color ?? DEFAULT_COLOR}
+      />
+      {selected ? (
+        <Sparkles count={20} scale={0.8} size={2} speed={0.4} color={plant.color ?? DEFAULT_COLOR} />
+      ) : null}
+    </group>
+  );
 }
 
 export function Garden3D({ plants }: { plants: GardenPlant[] }) {
@@ -35,21 +84,14 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
           <meshStandardMaterial color={GROUND_COLOR} />
         </mesh>
         {plants.map((plant, index) => (
-          <group
+          <SwayingPlant
             key={plant.habitId}
+            plant={plant}
             position={positionFor(index, plants.length)}
-            onClick={(event) => {
-              event.stopPropagation();
-              setSelectedId(plant.habitId);
-            }}
-          >
-            <PlantMesh
-              stage={plant.stage}
-              species={plant.species}
-              growth={plant.growth}
-              color={plant.color ?? DEFAULT_COLOR}
-            />
-          </group>
+            phase={index * 0.7}
+            selected={plant.habitId === selectedId}
+            onSelect={() => setSelectedId(plant.habitId)}
+          />
         ))}
         <OrbitControls enablePan={false} minDistance={3} maxDistance={14} maxPolarAngle={Math.PI / 2.1} />
       </Canvas>
