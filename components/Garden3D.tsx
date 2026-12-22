@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Sparkles } from "@react-three/drei";
+import { Billboard, OrbitControls, Sparkles } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette, N8AO } from "@react-three/postprocessing";
 import type { Group, Mesh, Object3D } from "three";
 import { Vector3 } from "three";
@@ -13,6 +13,9 @@ import { TreeMesh } from "@/components/plants/Tree";
 import { GardenHouse } from "@/components/GardenHouse";
 import { GardenAvatar } from "@/components/GardenAvatar";
 import { MobileJoystick } from "@/components/MobileJoystick";
+import { HabitToggleButton } from "@/components/HabitToggleButton";
+import { HabitStepperButtons } from "@/components/HabitStepperButtons";
+import { setLogAction } from "@/actions/logs";
 import type { GardenPlant } from "@/lib/gardenPlants";
 
 const COLUMNS = 3;
@@ -36,9 +39,11 @@ const AVATAR_RADIUS = 0.25;
 const PLANT_COLLISION_RADIUS = 0.4;
 const TREE_COLLISION_RADIUS = 0.55;
 const HOUSE_COLLISION_RADIUS = 0.9;
+const INTERACTION_RADIUS = 1;
 
 type Obstacle = { x: number; z: number; radius: number };
 type JoystickInput = { x: number; z: number };
+type AvatarPosition = { x: number; z: number };
 
 function positionFor(index: number, total: number): [number, number, number] {
   const columns = Math.min(COLUMNS, total);
@@ -56,26 +61,35 @@ function SwayingPlant({
   phase,
   selected,
   onSelect,
+  avatarPosition,
+  today,
 }: {
   plant: GardenPlant;
   position: [number, number, number];
   phase: number;
   selected: boolean;
   onSelect: () => void;
+  avatarPosition: RefObject<AvatarPosition>;
+  today: string;
 }) {
-  const ref = useRef<Group>(null);
+  const swayRef = useRef<Group>(null);
+  const [inRange, setInRange] = useState(false);
+  const [pending, startTransition] = useTransition();
   const dormant = plant.stage === "seed" || plant.stage === "wilted";
   const amplitude = dormant ? DORMANT_SWAY_AMPLITUDE : SWAY_AMPLITUDE;
 
   useFrame((state) => {
-    if (ref.current) {
-      ref.current.rotation.z = Math.sin(state.clock.elapsedTime * SWAY_SPEED + phase) * amplitude;
+    if (swayRef.current) {
+      swayRef.current.rotation.z = Math.sin(state.clock.elapsedTime * SWAY_SPEED + phase) * amplitude;
     }
+    const distance = Math.hypot(avatarPosition.current.x - position[0], avatarPosition.current.z - position[2]);
+    const nowInRange = distance < INTERACTION_RADIUS;
+    if (nowInRange !== inRange) setInRange(nowInRange);
   });
 
   useEffect(() => {
-    if (!ref.current) return;
-    ref.current.traverse((object: Object3D) => {
+    if (!swayRef.current) return;
+    swayRef.current.traverse((object: Object3D) => {
       if ((object as Mesh).isMesh) {
         object.castShadow = true;
         object.receiveShadow = true;
@@ -83,23 +97,45 @@ function SwayingPlant({
     });
   }, []);
 
+  function logToday(value: boolean | number) {
+    if (pending) return;
+    startTransition(() => {
+      void setLogAction({ habitId: plant.habitId, date: today, type: plant.type, value, goal: plant.goal });
+    });
+  }
+
   return (
     <group
-      ref={ref}
       position={position}
       onClick={(event) => {
         event.stopPropagation();
         onSelect();
       }}
     >
-      <PlantMesh
-        stage={plant.stage}
-        species={plant.species}
-        growth={plant.growth}
-        color={plant.color ?? DEFAULT_COLOR}
-      />
-      {selected ? (
-        <Sparkles count={20} scale={0.8} size={2} speed={0.4} color={plant.color ?? DEFAULT_COLOR} />
+      <group ref={swayRef}>
+        <PlantMesh
+          stage={plant.stage}
+          species={plant.species}
+          growth={plant.growth}
+          color={plant.color ?? DEFAULT_COLOR}
+        />
+        {selected ? (
+          <Sparkles count={20} scale={0.8} size={2} speed={0.4} color={plant.color ?? DEFAULT_COLOR} />
+        ) : null}
+      </group>
+      {inRange ? (
+        <Billboard position={[0, 1.6, 0]}>
+          {plant.type === "checkbox" ? (
+            <HabitToggleButton done={!!plant.todayValue} onToggle={() => logToday(!plant.todayValue)} />
+          ) : (
+            <HabitStepperButtons
+              value={typeof plant.todayValue === "number" ? plant.todayValue : 0}
+              goal={plant.goal}
+              unit={plant.unit}
+              onChange={(next) => logToday(next)}
+            />
+          )}
+        </Billboard>
       ) : null}
     </group>
   );
@@ -111,12 +147,14 @@ function WalkingAvatar({
   boundaryRadius,
   joystick,
   controlsRef,
+  avatarPosition,
 }: {
   spawn: [number, number, number];
   obstacles: Obstacle[];
   boundaryRadius: number;
   joystick: RefObject<JoystickInput>;
   controlsRef: RefObject<OrbitControlsImpl | null>;
+  avatarPosition: RefObject<AvatarPosition>;
 }) {
   const ref = useRef<Group>(null);
   const pressed = useRef<Set<string>>(new Set());
@@ -176,6 +214,8 @@ function WalkingAvatar({
     ref.current.position.x = nextX;
     ref.current.position.z = nextZ;
     ref.current.rotation.y = Math.atan2(move.x, move.z);
+    avatarPosition.current.x = nextX;
+    avatarPosition.current.z = nextZ;
 
     camera.position.x += move.x;
     camera.position.z += move.z;
@@ -192,7 +232,7 @@ function WalkingAvatar({
   );
 }
 
-export function Garden3D({ plants }: { plants: GardenPlant[] }) {
+export function Garden3D({ plants, today }: { plants: GardenPlant[]; today: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlant = plants.find((p) => p.habitId === selectedId) ?? null;
   const houseSelected = selectedId === HOUSE_SELECTION_ID;
@@ -215,6 +255,7 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
   ];
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const joystick = useRef<JoystickInput>({ x: 0, z: 0 });
+  const avatarPosition = useRef<AvatarPosition>({ x: avatarSpawn[0], z: avatarSpawn[2] });
 
   return (
     <div style={{ position: "relative", height: 420, borderRadius: 16, overflow: "hidden" }}>
@@ -272,6 +313,8 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
             phase={index * 0.7}
             selected={plant.habitId === selectedId}
             onSelect={() => setSelectedId(plant.habitId)}
+            avatarPosition={avatarPosition}
+            today={today}
           />
         ))}
         <WalkingAvatar
@@ -280,6 +323,7 @@ export function Garden3D({ plants }: { plants: GardenPlant[] }) {
           boundaryRadius={sceneRadius - 0.3}
           joystick={joystick}
           controlsRef={controlsRef}
+          avatarPosition={avatarPosition}
         />
         <OrbitControls
           ref={controlsRef}
