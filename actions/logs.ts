@@ -27,4 +27,5 @@ export async function setLogAction(input: {
   });
   revalidatePath("/");
   revalidatePath("/stats");
+  revalidatePath("/garden");
 }

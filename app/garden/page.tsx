@@ -45,7 +45,7 @@ export default async function GardenPage() {
           <p className="hg-muted">Your garden is empty for now. <Link className="hg-link" href="/habits">Add your first habit.</Link></p>
         </div>
       ) : (
-        <Garden3DLoader plants={toGardenPlants(stats, habits, todayLogs)} fallback={<PlantGarden stats={stats} />} />
+        <Garden3DLoader plants={toGardenPlants(stats, habits, todayLogs)} today={today} fallback={<PlantGarden stats={stats} />} />
       )}
     </main>
   );

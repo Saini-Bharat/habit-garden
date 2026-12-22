@@ -6,7 +6,15 @@ import type { GardenPlant } from "@/lib/gardenPlants";
 
 const Garden3D = dynamic(() => import("@/components/Garden3D").then((m) => m.Garden3D), { ssr: false });
 
-export function Garden3DLoader({ plants, fallback }: { plants: GardenPlant[]; fallback: ReactNode }) {
+export function Garden3DLoader({
+  plants,
+  today,
+  fallback,
+}: {
+  plants: GardenPlant[];
+  today: string;
+  fallback: ReactNode;
+}) {
   const [webglSupported, setWebglSupported] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -16,5 +24,5 @@ export function Garden3DLoader({ plants, fallback }: { plants: GardenPlant[]; fa
   }, []);
 
   if (webglSupported === null) return null;
-  return webglSupported ? <Garden3D plants={plants} /> : <>{fallback}</>;
+  return webglSupported ? <Garden3D plants={plants} today={today} /> : <>{fallback}</>;
 }
