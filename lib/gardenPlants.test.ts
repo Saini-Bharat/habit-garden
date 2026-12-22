@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { toGardenPlants } from "@/lib/gardenPlants";
 import type { HabitStat } from "@/lib/stats";
+import type { Habit } from "@/lib/habits";
+import type { LogEntry } from "@/lib/logs";
 
 function stat(overrides: Partial<HabitStat>): HabitStat {
   return {
@@ -12,6 +14,32 @@ function stat(overrides: Partial<HabitStat>): HabitStat {
     current: 0,
     best: 0,
     completedKeys: ["2026-01-01"],
+    ...overrides,
+  };
+}
+
+function habit(overrides: Partial<Habit>): Habit {
+  return {
+    _id: "h",
+    userId: "u",
+    name: "Habit",
+    type: "checkbox",
+    order: 0,
+    archived: false,
+    schedule: [0, 1, 2, 3, 4, 5, 6],
+    freezesAllowed: 0,
+    targetType: "schedule",
+    ...overrides,
+  };
+}
+
+function log(overrides: Partial<LogEntry>): LogEntry {
+  return {
+    _id: "l",
+    habitId: "h",
+    date: "2026-12-23",
+    value: true,
+    completed: true,
     ...overrides,
   };
 }
@@ -46,11 +74,14 @@ describe("toGardenPlants", () => {
       "color",
       "current",
       "emoji",
+      "goal",
       "growth",
       "habitId",
       "name",
       "species",
       "stage",
+      "todayValue",
+      "type",
       "unit",
     ]);
   });
@@ -89,5 +120,28 @@ describe("toGardenPlants", () => {
       stat({ habitId: "i", targetType: "weekly", current: 26, best: 26 }),
     ]);
     expect(plant.growth).toBeCloseTo(0.5);
+  });
+
+  it("joins type and goal from the matching habit by habitId", () => {
+    const [plant] = toGardenPlants([stat({ habitId: "j" })], [habit({ _id: "j", type: "quantity", goal: 20 })], []);
+    expect(plant.type).toBe("quantity");
+    expect(plant.goal).toBe(20);
+  });
+
+  it("joins todayValue from the matching log entry by habitId", () => {
+    const [plant] = toGardenPlants([stat({ habitId: "k" })], [habit({ _id: "k" })], [log({ habitId: "k", value: true })]);
+    expect(plant.todayValue).toBe(true);
+  });
+
+  it("sets todayValue to null when no log exists for today", () => {
+    const [plant] = toGardenPlants([stat({ habitId: "l" })], [habit({ _id: "l" })], []);
+    expect(plant.todayValue).toBeNull();
+  });
+
+  it("defaults to a checkbox type, no goal, and a null todayValue when habits/logs are omitted", () => {
+    const [plant] = toGardenPlants([stat({ habitId: "m" })]);
+    expect(plant.type).toBe("checkbox");
+    expect(plant.goal).toBeUndefined();
+    expect(plant.todayValue).toBeNull();
   });
 });

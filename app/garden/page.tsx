@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ownerUserId } from "@/auth";
 import { habitStats } from "@/lib/stats";
+import { listHabits } from "@/lib/habits";
+import { getLogsInRange } from "@/lib/logs";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
 import { getGardenShareToken } from "@/lib/users";
@@ -17,6 +19,8 @@ export default async function GardenPage() {
   const tz = await getTimeZone();
   const today = toDayKeyTz(new Date(), tz);
   const stats = await habitStats(userId, today);
+  const habits = await listHabits(userId);
+  const todayLogs = await getLogsInRange(userId, today, today);
   const shareToken = await getGardenShareToken(userId);
 
   return (
@@ -41,7 +45,7 @@ export default async function GardenPage() {
           <p className="hg-muted">Your garden is empty for now. <Link className="hg-link" href="/habits">Add your first habit.</Link></p>
         </div>
       ) : (
-        <Garden3DLoader plants={toGardenPlants(stats)} fallback={<PlantGarden stats={stats} />} />
+        <Garden3DLoader plants={toGardenPlants(stats, habits, todayLogs)} fallback={<PlantGarden stats={stats} />} />
       )}
     </main>
   );

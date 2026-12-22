@@ -1,6 +1,8 @@
 import { BADGE_THRESHOLDS, WEEKLY_BADGE_THRESHOLDS } from "./badges";
 import { plantStage, type PlantStage } from "./plantStage";
 import type { HabitStat } from "./stats";
+import type { Habit, HabitType } from "./habits";
+import type { LogEntry } from "./logs";
 
 export type PlantSpecies = "shrub" | "tree" | "succulent" | "fern" | "grass" | "vine" | "herb";
 
@@ -18,6 +20,9 @@ export type GardenPlant = {
   growth: number;
   current: number;
   unit: "day" | "week";
+  type: HabitType;
+  goal?: number;
+  todayValue: boolean | number | null;
 };
 
 function hashHabitId(habitId: string): number {
@@ -36,9 +41,12 @@ function growthFraction(current: number, topThreshold: number): number {
   return Math.min(1, Math.max(GROWTH_FLOOR, current / topThreshold));
 }
 
-export function toGardenPlants(stats: HabitStat[]): GardenPlant[] {
+export function toGardenPlants(stats: HabitStat[], habits: Habit[] = [], todayLogs: LogEntry[] = []): GardenPlant[] {
+  const habitById = new Map(habits.map((h) => [h._id, h]));
+  const valueByHabit = new Map(todayLogs.map((l) => [l.habitId, l.value]));
   return stats.map((s) => {
     const thresholds = s.targetType === "weekly" ? WEEKLY_BADGE_THRESHOLDS : BADGE_THRESHOLDS;
+    const habit = habitById.get(s.habitId);
     return {
       habitId: s.habitId,
       name: s.name,
@@ -49,6 +57,9 @@ export function toGardenPlants(stats: HabitStat[]): GardenPlant[] {
       growth: growthFraction(s.current, thresholds[2]),
       current: s.current,
       unit: s.targetType === "weekly" ? "week" : "day",
+      type: habit?.type ?? "checkbox",
+      goal: habit?.goal,
+      todayValue: valueByHabit.get(s.habitId) ?? null,
     };
   });
 }
