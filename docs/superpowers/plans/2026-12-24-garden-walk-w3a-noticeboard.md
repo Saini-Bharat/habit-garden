@@ -70,6 +70,10 @@ export function NoticeBoardStructure() {
         <sphereGeometry args={[0.012, 6, 6]} />
         <meshStandardMaterial color={PIN_COLOR} />
       </mesh>
+      <mesh position={[0, 1.06, 0.05]}>
+        <sphereGeometry args={[0.012, 6, 6]} />
+        <meshStandardMaterial color={PIN_COLOR} />
+      </mesh>
     </group>
   );
 }
