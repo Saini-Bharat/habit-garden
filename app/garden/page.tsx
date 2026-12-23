@@ -21,7 +21,7 @@ export default async function GardenPage() {
   const today = toDayKeyTz(new Date(), tz);
   const year = Number(today.slice(0, 4));
   const stats = await habitStats(userId, today);
-  const habits = await listHabits(userId);
+  const habits = await listHabits(userId, { includeArchived: true });
   const todayLogs = await getLogsInRange(userId, today, today);
   const shareToken = await getGardenShareToken(userId);
   const overall = overallStats(stats);
@@ -55,6 +55,7 @@ export default async function GardenPage() {
           stats={stats}
           overall={overall}
           review={review}
+          habits={habits}
           fallback={<PlantGarden stats={stats} />}
         />
       )}

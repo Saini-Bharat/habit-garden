@@ -43,6 +43,7 @@ export async function createHabitAction(formData: FormData): Promise<void> {
   await createHabit({ userId, ...input });
   revalidatePath("/");
   revalidatePath("/habits");
+  revalidatePath("/garden");
 }
 
 export async function updateHabitAction(id: string, formData: FormData): Promise<void> {
@@ -50,6 +51,7 @@ export async function updateHabitAction(id: string, formData: FormData): Promise
   await updateHabit(userId, id, parseHabit(formData));
   revalidatePath("/");
   revalidatePath("/habits");
+  revalidatePath("/garden");
 }
 
 export async function archiveHabitAction(id: string, archived: boolean): Promise<void> {
@@ -57,6 +59,7 @@ export async function archiveHabitAction(id: string, archived: boolean): Promise
   await setArchived(userId, id, archived);
   revalidatePath("/");
   revalidatePath("/habits");
+  revalidatePath("/garden");
 }
 
 export async function reorderHabitsAction(orderedIds: string[]): Promise<void> {
@@ -64,4 +67,5 @@ export async function reorderHabitsAction(orderedIds: string[]): Promise<void> {
   await reorderHabits(userId, orderedIds);
   revalidatePath("/");
   revalidatePath("/habits");
+  revalidatePath("/garden");
 }
