@@ -345,7 +345,7 @@ const NOTICE_BOARD_SELECTION_ID = "notice-board";
 const NOTICE_BOARD_ANGLE = 2;
 const NOTICE_BOARD_COLLISION_RADIUS = 0.5;
 const SHED_SELECTION_ID = "shed";
-const SHED_ANGLE = 4.5;
+const SHED_ANGLE = 3.25;
 const SHED_COLLISION_RADIUS = 0.75;
 const DECORATIVE_TREE_COLOR = "#4f6e39";
 const DECORATIVE_TREE_ANGLES = [0.5, 1.3, 2.6, 3.9, 5.5];
@@ -750,6 +750,8 @@ export function Garden3D({
 ```
 
 This adds, relative to the current file: the `habits: Habit[]` prop and its import; the `ShedStructure`/`ShedPanel` imports; the `SHED_SELECTION_ID`/`SHED_ANGLE`/`SHED_COLLISION_RADIUS` constants; the `shedSelected` derived boolean; the `shedPosition` calculation (same `sceneRadius`-derived pattern as the notice board); the shed's obstacle entry; the shed's `<group>` with its click handler (scaled `1.3` like the house, since `ShedStructure`, like `GardenHouse`, is modeled at roughly human-adjacent scale rather than the notice board's already-tall post-and-board scale); and one new branch in the overlay conditional. The pre-existing house and per-plant branches are otherwise untouched, only re-chained.
+
+`SHED_ANGLE = 3.25` places the shed in the middle of the existing gap between the decorative trees at angles `2.6` and `3.9`, roughly `0.65` radians from each, comfortably clear of the house (whose fixed position corresponds to a polar angle of roughly `4.712`, over `1.4` radians away) and the notice board (`NOTICE_BOARD_ANGLE = 2`, over `1.2` radians away). This keeps the shed's collision circle from overlapping any neighboring structure's even in the smallest gardens, where `sceneRadius` is clamped to its floor.
 
 - [ ] **Step 2: Verify**
 
