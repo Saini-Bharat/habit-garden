@@ -16,12 +16,15 @@ import { MobileJoystick } from "@/components/MobileJoystick";
 import { HabitToggleButton } from "@/components/HabitToggleButton";
 import { HabitStepperButtons } from "@/components/HabitStepperButtons";
 import { NoticeBoardStructure } from "@/components/NoticeBoardStructure";
+import { ShedStructure } from "@/components/ShedStructure";
 import { GardenPanel } from "@/components/GardenPanel";
 import { NoticeBoardPanel } from "@/components/NoticeBoardPanel";
+import { ShedPanel } from "@/components/ShedPanel";
 import { setLogAction } from "@/actions/logs";
 import type { GardenPlant } from "@/lib/gardenPlants";
 import type { HabitStat } from "@/lib/stats";
 import type { YearlyReview } from "@/lib/yearlyReview";
+import type { Habit } from "@/lib/habits";
 
 const COLUMNS = 3;
 const SPACING = 1.6;
@@ -37,6 +40,9 @@ const HOUSE_SELECTION_ID = "house";
 const NOTICE_BOARD_SELECTION_ID = "notice-board";
 const NOTICE_BOARD_ANGLE = 2;
 const NOTICE_BOARD_COLLISION_RADIUS = 0.5;
+const SHED_SELECTION_ID = "shed";
+const SHED_ANGLE = 4.5;
+const SHED_COLLISION_RADIUS = 0.75;
 const DECORATIVE_TREE_COLOR = "#4f6e39";
 const DECORATIVE_TREE_ANGLES = [0.5, 1.3, 2.6, 3.9, 5.5];
 const GRASS_BLADE_COLOR = "#6f9152";
@@ -247,17 +253,20 @@ export function Garden3D({
   stats,
   overall,
   review,
+  habits,
 }: {
   plants: GardenPlant[];
   today: string;
   stats: HabitStat[];
   overall: OverallStats;
   review: YearlyReview;
+  habits: Habit[];
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlant = plants.find((p) => p.habitId === selectedId) ?? null;
   const houseSelected = selectedId === HOUSE_SELECTION_ID;
   const noticeBoardSelected = selectedId === NOTICE_BOARD_SELECTION_ID;
+  const shedSelected = selectedId === SHED_SELECTION_ID;
   const longestStreakPlant =
     plants.length > 0 ? plants.reduce((best, p) => (p.current > best.current ? p : best), plants[0]) : null;
   const groundRadius = Math.max(4, plants.length * 0.9);
@@ -267,6 +276,11 @@ export function Garden3D({
     Math.cos(NOTICE_BOARD_ANGLE) * (sceneRadius - 0.6),
     0,
     Math.sin(NOTICE_BOARD_ANGLE) * (sceneRadius - 0.6),
+  ];
+  const shedPosition: [number, number, number] = [
+    Math.cos(SHED_ANGLE) * (sceneRadius - 0.6),
+    0,
+    Math.sin(SHED_ANGLE) * (sceneRadius - 0.6),
   ];
   const avatarSpawn: [number, number, number] = [sceneRadius * 0.3, 0, sceneRadius * 0.3];
   const plantPositions = plants.map((_, index) => positionFor(index, plants.length));
@@ -280,6 +294,7 @@ export function Garden3D({
     ...decorativeTreePositions.map(([x, , z]) => ({ x, z, radius: TREE_COLLISION_RADIUS })),
     { x: housePosition[0], z: housePosition[2], radius: HOUSE_COLLISION_RADIUS },
     { x: noticeBoardPosition[0], z: noticeBoardPosition[2], radius: NOTICE_BOARD_COLLISION_RADIUS },
+    { x: shedPosition[0], z: shedPosition[2], radius: SHED_COLLISION_RADIUS },
   ];
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const joystick = useRef<JoystickInput>({ x: 0, z: 0 });
@@ -342,6 +357,16 @@ export function Garden3D({
         >
           <NoticeBoardStructure />
         </group>
+        <group
+          position={shedPosition}
+          scale={[1.3, 1.3, 1.3]}
+          onClick={(event) => {
+            event.stopPropagation();
+            setSelectedId(SHED_SELECTION_ID);
+          }}
+        >
+          <ShedStructure />
+        </group>
         {plants.map((plant, index) => (
           <SwayingPlant
             key={plant.habitId}
@@ -379,6 +404,10 @@ export function Garden3D({
       {noticeBoardSelected ? (
         <GardenPanel title="Stats and yearly review" onClose={() => setSelectedId(null)}>
           <NoticeBoardPanel stats={stats} overall={overall} review={review} today={today} />
+        </GardenPanel>
+      ) : shedSelected ? (
+        <GardenPanel title="Manage your habits" onClose={() => setSelectedId(null)}>
+          <ShedPanel habits={habits} />
         </GardenPanel>
       ) : houseSelected ? (
         <div
