@@ -3,16 +3,24 @@
 import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { GardenPlant } from "@/lib/gardenPlants";
+import type { HabitStat } from "@/lib/stats";
+import type { YearlyReview } from "@/lib/yearlyReview";
 
 const Garden3D = dynamic(() => import("@/components/Garden3D").then((m) => m.Garden3D), { ssr: false });
 
 export function Garden3DLoader({
   plants,
   today,
+  stats,
+  overall,
+  review,
   fallback,
 }: {
   plants: GardenPlant[];
   today: string;
+  stats: HabitStat[];
+  overall: { habits: number; totalCompleted: number; bestOverall: number };
+  review: YearlyReview;
   fallback: ReactNode;
 }) {
   const [webglSupported, setWebglSupported] = useState<boolean | null>(null);
@@ -24,5 +32,9 @@ export function Garden3DLoader({
   }, []);
 
   if (webglSupported === null) return null;
-  return webglSupported ? <Garden3D plants={plants} today={today} /> : <>{fallback}</>;
+  return webglSupported ? (
+    <Garden3D plants={plants} today={today} stats={stats} overall={overall} review={review} />
+  ) : (
+    <>{fallback}</>
+  );
 }
