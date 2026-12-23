@@ -15,8 +15,13 @@ import { GardenAvatar } from "@/components/GardenAvatar";
 import { MobileJoystick } from "@/components/MobileJoystick";
 import { HabitToggleButton } from "@/components/HabitToggleButton";
 import { HabitStepperButtons } from "@/components/HabitStepperButtons";
+import { NoticeBoardStructure } from "@/components/NoticeBoardStructure";
+import { GardenPanel } from "@/components/GardenPanel";
+import { NoticeBoardPanel } from "@/components/NoticeBoardPanel";
 import { setLogAction } from "@/actions/logs";
 import type { GardenPlant } from "@/lib/gardenPlants";
+import type { HabitStat } from "@/lib/stats";
+import type { YearlyReview } from "@/lib/yearlyReview";
 
 const COLUMNS = 3;
 const SPACING = 1.6;
@@ -29,6 +34,9 @@ const SUN_COLOR = "#fff4e0";
 const FILL_COLOR = "#cde3ff";
 const BACKDROP_MARGIN = 2.5;
 const HOUSE_SELECTION_ID = "house";
+const NOTICE_BOARD_SELECTION_ID = "notice-board";
+const NOTICE_BOARD_ANGLE = 2;
+const NOTICE_BOARD_COLLISION_RADIUS = 0.5;
 const DECORATIVE_TREE_COLOR = "#4f6e39";
 const DECORATIVE_TREE_ANGLES = [0.5, 1.3, 2.6, 3.9, 5.5];
 const GRASS_BLADE_COLOR = "#6f9152";
@@ -44,6 +52,7 @@ const INTERACTION_RADIUS = 1;
 type Obstacle = { x: number; z: number; radius: number };
 type JoystickInput = { x: number; z: number };
 type AvatarPosition = { x: number; z: number };
+type OverallStats = { habits: number; totalCompleted: number; bestOverall: number };
 
 function positionFor(index: number, total: number): [number, number, number] {
   const columns = Math.min(COLUMNS, total);
@@ -232,15 +241,33 @@ function WalkingAvatar({
   );
 }
 
-export function Garden3D({ plants, today }: { plants: GardenPlant[]; today: string }) {
+export function Garden3D({
+  plants,
+  today,
+  stats,
+  overall,
+  review,
+}: {
+  plants: GardenPlant[];
+  today: string;
+  stats: HabitStat[];
+  overall: OverallStats;
+  review: YearlyReview;
+}) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlant = plants.find((p) => p.habitId === selectedId) ?? null;
   const houseSelected = selectedId === HOUSE_SELECTION_ID;
+  const noticeBoardSelected = selectedId === NOTICE_BOARD_SELECTION_ID;
   const longestStreakPlant =
     plants.length > 0 ? plants.reduce((best, p) => (p.current > best.current ? p : best), plants[0]) : null;
   const groundRadius = Math.max(4, plants.length * 0.9);
   const sceneRadius = groundRadius + BACKDROP_MARGIN;
   const housePosition: [number, number, number] = [0, 0, -(sceneRadius - 0.8)];
+  const noticeBoardPosition: [number, number, number] = [
+    Math.cos(NOTICE_BOARD_ANGLE) * (sceneRadius - 0.6),
+    0,
+    Math.sin(NOTICE_BOARD_ANGLE) * (sceneRadius - 0.6),
+  ];
   const avatarSpawn: [number, number, number] = [sceneRadius * 0.3, 0, sceneRadius * 0.3];
   const plantPositions = plants.map((_, index) => positionFor(index, plants.length));
   const decorativeTreePositions: [number, number, number][] = DECORATIVE_TREE_ANGLES.map((angle) => [
@@ -252,6 +279,7 @@ export function Garden3D({ plants, today }: { plants: GardenPlant[]; today: stri
     ...plantPositions.map(([x, , z]) => ({ x, z, radius: PLANT_COLLISION_RADIUS })),
     ...decorativeTreePositions.map(([x, , z]) => ({ x, z, radius: TREE_COLLISION_RADIUS })),
     { x: housePosition[0], z: housePosition[2], radius: HOUSE_COLLISION_RADIUS },
+    { x: noticeBoardPosition[0], z: noticeBoardPosition[2], radius: NOTICE_BOARD_COLLISION_RADIUS },
   ];
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const joystick = useRef<JoystickInput>({ x: 0, z: 0 });
@@ -305,6 +333,15 @@ export function Garden3D({ plants, today }: { plants: GardenPlant[]; today: stri
         >
           <GardenHouse />
         </group>
+        <group
+          position={noticeBoardPosition}
+          onClick={(event) => {
+            event.stopPropagation();
+            setSelectedId(NOTICE_BOARD_SELECTION_ID);
+          }}
+        >
+          <NoticeBoardStructure />
+        </group>
         {plants.map((plant, index) => (
           <SwayingPlant
             key={plant.habitId}
@@ -339,7 +376,11 @@ export function Garden3D({ plants, today }: { plants: GardenPlant[]; today: stri
         </EffectComposer>
       </Canvas>
       <MobileJoystick inputRef={joystick} />
-      {houseSelected ? (
+      {noticeBoardSelected ? (
+        <GardenPanel title="Stats and yearly review" onClose={() => setSelectedId(null)}>
+          <NoticeBoardPanel stats={stats} overall={overall} review={review} today={today} />
+        </GardenPanel>
+      ) : houseSelected ? (
         <div
           className="hg-card absolute bottom-3 left-3 p-3 text-sm"
           onClick={() => setSelectedId(null)}
