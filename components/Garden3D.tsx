@@ -17,9 +17,11 @@ import { HabitToggleButton } from "@/components/HabitToggleButton";
 import { HabitStepperButtons } from "@/components/HabitStepperButtons";
 import { NoticeBoardStructure } from "@/components/NoticeBoardStructure";
 import { ShedStructure } from "@/components/ShedStructure";
+import { CoachMailboxStructure } from "@/components/CoachMailboxStructure";
 import { GardenPanel } from "@/components/GardenPanel";
 import { NoticeBoardPanel } from "@/components/NoticeBoardPanel";
 import { ShedPanel } from "@/components/ShedPanel";
+import { CoachPanel } from "@/components/CoachPanel";
 import { setLogAction } from "@/actions/logs";
 import type { GardenPlant } from "@/lib/gardenPlants";
 import type { HabitStat } from "@/lib/stats";
@@ -43,6 +45,9 @@ const NOTICE_BOARD_COLLISION_RADIUS = 0.5;
 const SHED_SELECTION_ID = "shed";
 const SHED_ANGLE = 3.25;
 const SHED_COLLISION_RADIUS = 0.75;
+const COACH_SELECTION_ID = "coach";
+const COACH_ANGLE = 6.15;
+const COACH_COLLISION_RADIUS = 0.45;
 const DECORATIVE_TREE_COLOR = "#4f6e39";
 const DECORATIVE_TREE_ANGLES = [0.5, 1.3, 2.6, 3.9, 5.5];
 const GRASS_BLADE_COLOR = "#6f9152";
@@ -267,6 +272,7 @@ export function Garden3D({
   const houseSelected = selectedId === HOUSE_SELECTION_ID;
   const noticeBoardSelected = selectedId === NOTICE_BOARD_SELECTION_ID;
   const shedSelected = selectedId === SHED_SELECTION_ID;
+  const coachSelected = selectedId === COACH_SELECTION_ID;
   const longestStreakPlant =
     plants.length > 0 ? plants.reduce((best, p) => (p.current > best.current ? p : best), plants[0]) : null;
   const groundRadius = Math.max(4, plants.length * 0.9);
@@ -282,6 +288,11 @@ export function Garden3D({
     0,
     Math.sin(SHED_ANGLE) * (sceneRadius - 0.6),
   ];
+  const coachPosition: [number, number, number] = [
+    Math.cos(COACH_ANGLE) * (sceneRadius - 0.6),
+    0,
+    Math.sin(COACH_ANGLE) * (sceneRadius - 0.6),
+  ];
   const avatarSpawn: [number, number, number] = [sceneRadius * 0.3, 0, sceneRadius * 0.3];
   const plantPositions = plants.map((_, index) => positionFor(index, plants.length));
   const decorativeTreePositions: [number, number, number][] = DECORATIVE_TREE_ANGLES.map((angle) => [
@@ -295,6 +306,7 @@ export function Garden3D({
     { x: housePosition[0], z: housePosition[2], radius: HOUSE_COLLISION_RADIUS },
     { x: noticeBoardPosition[0], z: noticeBoardPosition[2], radius: NOTICE_BOARD_COLLISION_RADIUS },
     { x: shedPosition[0], z: shedPosition[2], radius: SHED_COLLISION_RADIUS },
+    { x: coachPosition[0], z: coachPosition[2], radius: COACH_COLLISION_RADIUS },
   ];
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const joystick = useRef<JoystickInput>({ x: 0, z: 0 });
@@ -367,6 +379,15 @@ export function Garden3D({
         >
           <ShedStructure />
         </group>
+        <group
+          position={coachPosition}
+          onClick={(event) => {
+            event.stopPropagation();
+            setSelectedId(COACH_SELECTION_ID);
+          }}
+        >
+          <CoachMailboxStructure />
+        </group>
         {plants.map((plant, index) => (
           <SwayingPlant
             key={plant.habitId}
@@ -408,6 +429,10 @@ export function Garden3D({
       ) : shedSelected ? (
         <GardenPanel title="Manage your habits" onClose={() => setSelectedId(null)}>
           <ShedPanel habits={habits} />
+        </GardenPanel>
+      ) : coachSelected ? (
+        <GardenPanel title="Your coach" onClose={() => setSelectedId(null)}>
+          <CoachPanel />
         </GardenPanel>
       ) : houseSelected ? (
         <div
