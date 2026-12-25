@@ -4,7 +4,10 @@ import { getUserByGardenShareToken } from "@/lib/users";
 import { habitStats } from "@/lib/stats";
 import { toDayKeyTz } from "@/lib/date";
 import { getTimeZone } from "@/lib/tz";
+import { toGardenPlants } from "@/lib/gardenPlants";
 import { PlantGarden } from "@/components/PlantGarden";
+import { VisitGarden3DLoader } from "@/components/VisitGarden3DLoader";
+import type { VisitPlant } from "@/components/VisitGarden3D";
 
 export default async function VisitPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -14,6 +17,19 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
   const tz = await getTimeZone();
   const today = toDayKeyTz(new Date(), tz);
   const stats = await habitStats(owner.id, today);
+  const visitPlants: VisitPlant[] = toGardenPlants(stats).map(
+    ({ habitId, name, emoji, color, stage, species, growth, current, unit }) => ({
+      habitId,
+      name,
+      emoji,
+      color,
+      stage,
+      species,
+      growth,
+      current,
+      unit,
+    })
+  );
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-6">
@@ -27,7 +43,7 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
           <p className="hg-muted">This garden does not have any habits yet.</p>
         </div>
       ) : (
-        <PlantGarden stats={stats} />
+        <VisitGarden3DLoader plants={visitPlants} fallback={<PlantGarden stats={stats} />} />
       )}
 
       <p className="hg-muted text-center text-sm">
