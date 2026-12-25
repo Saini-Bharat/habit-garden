@@ -13,6 +13,11 @@ import { MobileJoystick } from "@/components/MobileJoystick";
 import { WalkingAvatar, positionFor, type Obstacle, type JoystickInput, type AvatarPosition } from "@/components/GardenWalk";
 import type { GardenPlant } from "@/lib/gardenPlants";
 
+export type VisitPlant = Pick<
+  GardenPlant,
+  "habitId" | "name" | "emoji" | "color" | "stage" | "species" | "growth" | "current" | "unit"
+>;
+
 const GROUND_COLOR = "#fbf6ec";
 const DEFAULT_COLOR = "#4f6e39";
 const SWAY_SPEED = 1.1;
@@ -38,7 +43,7 @@ function VisitSwayingPlant({
   selected,
   onSelect,
 }: {
-  plant: GardenPlant;
+  plant: VisitPlant;
   position: [number, number, number];
   phase: number;
   selected: boolean;
@@ -87,7 +92,7 @@ function VisitSwayingPlant({
   );
 }
 
-export function VisitGarden3D({ plants }: { plants: GardenPlant[] }) {
+export function VisitGarden3D({ plants }: { plants: VisitPlant[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlant = plants.find((p) => p.habitId === selectedId) ?? null;
   const houseSelected = selectedId === HOUSE_SELECTION_ID;
