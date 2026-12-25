@@ -4,7 +4,7 @@
 
 **Goal:** Let an anonymous visitor on `/visit/[token]` walk around the owner's garden in 3D, read-only: movement, camera, the house, and plants, with no habit logging and no notice board, shed, or coach mailbox.
 
-**Architecture:** Extract the owner's avatar-movement and camera-follow logic (`WalkingAvatar`, `positionFor`, and their supporting types), which never touches habit data, into a new shared `components/GardenWalk.tsx`. Build a new, read-only `components/VisitGarden3D.tsx` on top of it that takes only `GardenPlant[]` (the exact same privacy-safe view model `components/PlantGarden.tsx` already uses) and never imports anything that touches `HabitStat`, `Habit`, or a mutating server action. Wire it into `/visit/[token]` behind the same WebGL-detection/fallback pattern the owner's `/garden` page already uses, with the existing flat grid staying as the fallback.
+**Architecture:** Extract the owner's avatar-movement and camera-follow logic (`WalkingAvatar`, `positionFor`, and their supporting types), which never touches habit data, into a new shared `components/GardenWalk.tsx`. Build a new, read-only `components/VisitGarden3D.tsx` on top of it that takes a narrower `VisitPlant[]` type (not the full `GardenPlant[]`), deliberately excluding the `todayValue`/`goal`/`type` fields `GardenPlant` carries, and never imports anything that touches `HabitStat`, `Habit`, or a mutating server action. This narrowing is defense in depth: `VisitGarden3DLoader`/`VisitGarden3D` are client components, so whatever shape crosses the server-to-client boundary in `app/visit/[token]/page.tsx` gets serialized into the page's payload regardless of whether it's actually rendered; a narrower prop type makes it a type error, not just a current-behavior coincidence, for a future change to accidentally ship per-day completion data to this page. Wire it into `/visit/[token]` behind the same WebGL-detection/fallback pattern the owner's `/garden` page already uses, with the existing flat grid staying as the fallback.
 
 **Tech Stack:** Next.js 16 App Router, TypeScript, React Three Fiber (`@react-three/fiber`), `@react-three/drei`, `@react-three/postprocessing`. No new dependencies.
 
@@ -552,8 +552,8 @@ git commit -m "refactor: extract the avatar movement and camera-follow logic int
 - Create: `components/VisitGarden3D.tsx`
 
 **Interfaces:**
-- Consumes: `WalkingAvatar`, `positionFor`, `Obstacle`, `JoystickInput`, `AvatarPosition` from `components/GardenWalk.tsx` (Task 1); `PlantMesh` (`components/PlantMesh.tsx`), `TreeMesh` (`components/plants/Tree.tsx`), `GardenHouse` (`components/GardenHouse.tsx`), `MobileJoystick` (`components/MobileJoystick.tsx`), all unmodified; `GardenPlant` type from `lib/gardenPlants.ts`.
-- Produces: `VisitGarden3D({ plants }: { plants: GardenPlant[] })`, for Task 3's `VisitGarden3DLoader.tsx` to render.
+- Consumes: `WalkingAvatar`, `positionFor`, `Obstacle`, `JoystickInput`, `AvatarPosition` from `components/GardenWalk.tsx` (Task 1); `PlantMesh` (`components/PlantMesh.tsx`), `TreeMesh` (`components/plants/Tree.tsx`), `GardenHouse` (`components/GardenHouse.tsx`), `MobileJoystick` (`components/MobileJoystick.tsx`), all unmodified; `GardenPlant` type from `lib/gardenPlants.ts`, used only to derive the narrower `VisitPlant` type below (not imported or used as the prop type itself).
+- Produces: a new, exported `VisitPlant` type (a `Pick` of `GardenPlant`'s display-only fields, excluding `todayValue`/`goal`/`type`) and `VisitGarden3D({ plants }: { plants: VisitPlant[] })`, for Task 3's `VisitGarden3DLoader.tsx` to import and render.
 
 - [ ] **Step 1: Write the component**
 
@@ -572,6 +572,11 @@ import { GardenHouse } from "@/components/GardenHouse";
 import { MobileJoystick } from "@/components/MobileJoystick";
 import { WalkingAvatar, positionFor, type Obstacle, type JoystickInput, type AvatarPosition } from "@/components/GardenWalk";
 import type { GardenPlant } from "@/lib/gardenPlants";
+
+export type VisitPlant = Pick<
+  GardenPlant,
+  "habitId" | "name" | "emoji" | "color" | "stage" | "species" | "growth" | "current" | "unit"
+>;
 
 const GROUND_COLOR = "#fbf6ec";
 const DEFAULT_COLOR = "#4f6e39";
@@ -598,7 +603,7 @@ function VisitSwayingPlant({
   selected,
   onSelect,
 }: {
-  plant: GardenPlant;
+  plant: VisitPlant;
   position: [number, number, number];
   phase: number;
   selected: boolean;
@@ -647,7 +652,7 @@ function VisitSwayingPlant({
   );
 }
 
-export function VisitGarden3D({ plants }: { plants: GardenPlant[] }) {
+export function VisitGarden3D({ plants }: { plants: VisitPlant[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlant = plants.find((p) => p.habitId === selectedId) ?? null;
   const houseSelected = selectedId === HOUSE_SELECTION_ID;
@@ -790,6 +795,8 @@ export function VisitGarden3D({ plants }: { plants: GardenPlant[] }) {
 
 This mirrors the owner's scene (ground, grass, decorative trees, house, swaying plants, avatar, camera, post-processing) using the same visual constants, but: `VisitSwayingPlant` has no proximity detection, no `Billboard`, no logging buttons, and no `setLogAction` import; there is no notice board, shed, or coach mailbox structure anywhere in this file; and the house's card reads "This garden" instead of "Your garden," since the visitor doesn't own it.
 
+`VisitPlant` is a `Pick` of only `GardenPlant`'s display fields, deliberately excluding `todayValue`, `goal`, and `type`. This file never reads those three fields anyway, but the type-level exclusion matters because `VisitGarden3D` is a client component: whatever shape `app/visit/[token]/page.tsx` (Task 4) passes to it crosses the server-to-client boundary and gets serialized into the page's payload, regardless of what this file actually renders. Narrowing the prop type here makes it a compile error, not just a current coincidence, for Task 4 to ever pass a real per-day completion value (or any other `GardenPlant` field not in this list) to this page.
+
 - [ ] **Step 2: Verify, including the privacy check**
 
 Run: `npx tsc --noEmit`
@@ -821,7 +828,7 @@ git commit -m "feat: add the visitor's read-only walkable garden"
 - Create: `components/VisitGarden3DLoader.tsx`
 
 **Interfaces:**
-- Consumes: `VisitGarden3D` (Task 2, `{ plants: GardenPlant[] }`).
+- Consumes: `VisitGarden3D` and its exported `VisitPlant` type (Task 2, `{ plants: VisitPlant[] }`).
 - Produces: `VisitGarden3DLoader({ plants, fallback })`, for Task 4's `app/visit/[token]/page.tsx` to render.
 
 - [ ] **Step 1: Write the component**
@@ -831,7 +838,7 @@ git commit -m "feat: add the visitor's read-only walkable garden"
 
 import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import type { GardenPlant } from "@/lib/gardenPlants";
+import type { VisitPlant } from "@/components/VisitGarden3D";
 
 const VisitGarden3D = dynamic(() => import("@/components/VisitGarden3D").then((m) => m.VisitGarden3D), { ssr: false });
 
@@ -839,7 +846,7 @@ export function VisitGarden3DLoader({
   plants,
   fallback,
 }: {
-  plants: GardenPlant[];
+  plants: VisitPlant[];
   fallback: ReactNode;
 }) {
   const [webglSupported, setWebglSupported] = useState<boolean | null>(null);
@@ -880,7 +887,7 @@ git commit -m "feat: add the visitor's WebGL-detection loader"
 - Modify: `app/visit/[token]/page.tsx`
 
 **Interfaces:**
-- Consumes: `VisitGarden3DLoader` (Task 3); `toGardenPlants` from `lib/gardenPlants.ts` (already supports being called with just `stats`, the same call `components/PlantGarden.tsx` already makes, since its `habits`/`todayLogs` parameters default to empty arrays).
+- Consumes: `VisitGarden3DLoader` (Task 3); `VisitPlant` type (Task 2, `components/VisitGarden3D.tsx`); `toGardenPlants` from `lib/gardenPlants.ts` (already supports being called with just `stats`, the same call `components/PlantGarden.tsx` already makes, since its `habits`/`todayLogs` parameters default to empty arrays).
 - Produces: nothing new; this is the final integration point.
 
 - [ ] **Step 1: Replace the full contents of `app/visit/[token]/page.tsx`**
@@ -895,6 +902,7 @@ import { getTimeZone } from "@/lib/tz";
 import { toGardenPlants } from "@/lib/gardenPlants";
 import { PlantGarden } from "@/components/PlantGarden";
 import { VisitGarden3DLoader } from "@/components/VisitGarden3DLoader";
+import type { VisitPlant } from "@/components/VisitGarden3D";
 
 export default async function VisitPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -904,6 +912,19 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
   const tz = await getTimeZone();
   const today = toDayKeyTz(new Date(), tz);
   const stats = await habitStats(owner.id, today);
+  const visitPlants: VisitPlant[] = toGardenPlants(stats).map(
+    ({ habitId, name, emoji, color, stage, species, growth, current, unit }) => ({
+      habitId,
+      name,
+      emoji,
+      color,
+      stage,
+      species,
+      growth,
+      current,
+      unit,
+    })
+  );
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-6">
@@ -917,7 +938,7 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
           <p className="hg-muted">This garden does not have any habits yet.</p>
         </div>
       ) : (
-        <VisitGarden3DLoader plants={toGardenPlants(stats)} fallback={<PlantGarden stats={stats} />} />
+        <VisitGarden3DLoader plants={visitPlants} fallback={<PlantGarden stats={stats} />} />
       )}
 
       <p className="hg-muted text-center text-sm">
@@ -928,7 +949,7 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
 }
 ```
 
-The only change from the current file: the `stats.length > 0` branch now renders `VisitGarden3DLoader` (with `PlantGarden` as its fallback) instead of rendering `PlantGarden` directly. `PlantGarden`'s own file is untouched; it still exists and still works exactly as it does today, just reached as the loader's fallback instead of unconditionally.
+The main change from the current file: the `stats.length > 0` branch now renders `VisitGarden3DLoader` (with `PlantGarden` as its fallback) instead of rendering `PlantGarden` directly. `PlantGarden`'s own file is untouched; it still exists and still works exactly as it does today, just reached as the loader's fallback instead of unconditionally. The `visitPlants` mapping is a deliberate, explicit narrowing step: `toGardenPlants(stats)` returns the full `GardenPlant[]` shape (including `todayValue`/`goal`/`type`, always safe placeholder values here since no `habits`/`todayLogs` are passed, but still present in the type), and this line strips them down to exactly `VisitPlant`'s fields before the array crosses into the client-component tree, so the narrowing lives at the actual server-to-client boundary rather than relying on `VisitGarden3D` simply not reading the extra fields. This does not touch `lib/gardenPlants.ts` itself, which stays exactly as it is.
 
 - [ ] **Step 2: Verify**
 
